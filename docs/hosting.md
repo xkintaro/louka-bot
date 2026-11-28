@@ -4,7 +4,7 @@
 
 1. [Developer Portal](https://discord.com/developers/applications)'da uygulama oluşturun. **Bot** bölümünde token alın ve **Message Content Intent**'i açın (oyunlar mesaj içeriğini okur). `FEATURE_LOGS=on` kullanılacaksa **Server Members Intent** de açılmalıdır.
 2. **OAuth2 → URL Generator**'da `bot` ve `applications.commands` kapsamlarıyla davet bağlantısı oluşturup botu sunucuya ekleyin.
-3. Eğlence özellikleri için bot izinleri: Kanalı Görüntüle, Mesaj Gönder, Mesaj Geçmişini Oku, Tepki Ekle, Dosya Ekle. Yönetici izni gerekmez. Moderasyon, kayıt veya ses açılırsa [özellikler](features.md) belgesindeki izinler eklenir ve bot rolü yönetilecek rollerin üstüne taşınır.
+3. Eğlence özellikleri için bot izinleri: Kanalı Görüntüle, Mesaj Gönder, Mesaj Geçmişini Oku, Tepki Ekle, Mesajları Yönet (hatalı oyun mesajlarını silmek için), Dosya Ekle. Yönetici izni gerekmez. Moderasyon, kayıt veya ses açılırsa [özellikler](features.md) belgesindeki izinler eklenir ve bot rolü yönetilecek rollerin üstüne taşınır.
 
 ## Ayarlar
 

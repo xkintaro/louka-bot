@@ -17,7 +17,7 @@ interface PendingReaction {
   timer?: ReturnType<typeof setTimeout>;
 }
 
-/** Only the bot's temporary game replies are deleted; player messages stay intact. */
+/** The bot's temporary replies and rejected player moves are deleted; accepted moves stay intact. */
 export class GameReplies {
   private readonly timers = new Map<ReturnType<typeof setTimeout>, () => void>();
   private readonly pending = new Set<Promise<void>>();
@@ -95,17 +95,27 @@ export class GameReplies {
     if (this.timers.size + this.pending.size + this.sending >= 256) { logger.warn(messages.logs.gameFeedbackBusy); return; }
     ++this.sending;
     const reply = await message.reply({ content, allowedMentions: { parse: [], repliedUser: false } }).finally(() => { --this.sending; });
+    this.removeLater(reply, 5_000, messages.logs.gameReplyDeleteFailed, logger);
+  }
+
+  /** A rejected player move disappears from the game channel after ten seconds. */
+  discard(message: Pick<Message, 'delete'>, logger: Logger): void {
+    if (this.closed || this.timers.size + this.pending.size + this.sending >= 256) { logger.warn(messages.logs.gameFeedbackBusy); return; }
+    this.removeLater(message, 10_000, messages.logs.gameMessageDeleteFailed, logger);
+  }
+
+  private removeLater(target: Pick<Message, 'delete'>, delay: number, failure: string, logger: Logger): void {
     const remove = () => {
       this.timers.delete(timer);
-      const deletion = Promise.resolve().then(() => reply.delete()).then(() => {}, (error: unknown) => {
+      const deletion = Promise.resolve().then(() => target.delete()).then(() => {}, (error: unknown) => {
         // Already deleted messages need no further action.
         if (!(error && typeof error === 'object' && 'code' in error && error.code === 10008)) {
-          logger.warn(messages.logs.gameReplyDeleteFailed, error);
+          logger.warn(failure, error);
         }
       }).finally(() => { this.pending.delete(deletion); });
       this.pending.add(deletion);
     };
-    const timer = setTimeout(remove, 5_000);
+    const timer = setTimeout(remove, delay);
     timer.unref();
     this.timers.set(timer, remove);
   }
@@ -115,7 +125,7 @@ export class GameReplies {
     for (const pending of this.reactions.values()) clearTimeout(pending.timer);
     this.reactions.clear();
     await Promise.allSettled([...this.activeReactions]);
-    // Short-lived replies are removed now instead of being left behind by cancelled timers.
+    // Short-lived replies and rejected moves are removed now instead of being left behind by cancelled timers.
     for (const [timer, remove] of [...this.timers]) { clearTimeout(timer); remove(); }
     this.timers.clear();
     await Promise.allSettled([...this.pending]);

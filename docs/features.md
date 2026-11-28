@@ -12,12 +12,12 @@ Her komut `.env` içindeki kendi `FEATURE_<KOMUT>` anahtarıyla açılır veya k
 | `status` | Kanal, son sayı ve sıradaki sayı. |
 | `reset` | Seriyi, son oyuncuyu ve hamle geçmişini siler. Kanal ayarı ve kişisel toplamlar kalır. |
 
-Sunucuyu Yönet yetkisi gerekir. Setup botun Kanalı Görüntüle, Mesaj Gönder, Mesaj Geçmişini Oku ve Tepki Ekle izinlerini denetler.
+Sunucuyu Yönet yetkisi gerekir. Setup botun Kanalı Görüntüle, Mesaj Gönder, Mesaj Geçmişini Oku, Tepki Ekle ve Mesajları Yönet izinlerini denetler.
 
 Kurallar:
 - İlk sayı 1'dir; yalnızca sıradaki pozitif tam sayı kabul edilir. `01`, `1.0`, formül veya açıklamalı mesaj kabul edilmez. En fazla 100 basamak (BigInt).
 - Son geçerli sayıyı yazan bir sonrakini yazamaz; sıra kontrolü sayı kontrolünden önce gelir.
-- Doğru hamle ✅, hatalı hamle ❌ alır. Hatalı hamleye kısa bir yanıt verilir ("Başka bir oyuncuyu bekle." veya "Sıradaki sayı: **N**.") ve 5 saniye sonra silinir. Kimse etiketlenmez, DM gönderilmez.
+- Doğru hamle ✅, hatalı hamle ❌ alır. Hatalı hamleye kısa bir yanıt verilir ("Başka bir oyuncuyu bekle." veya "Sıradaki sayı: **N**.") ve 5 saniye sonra silinir. Hatalı mesajın kendisi 10 saniye sonra silinir. Kimse etiketlenmez, DM gönderilmez.
 - Hatalı mesaj seriyi değiştirmez. Düzenleme yeni hamle değildir; silme veya düzenleme ilerlemeyi geri almaz. Bot kapalıyken yazılan mesajlar sonradan taranmaz.
 
 ### Kelime türetme — `/wordchain`
@@ -34,7 +34,7 @@ Kurallar:
 - Mesaj en fazla 100 harflik tek kelime olmalı; noktalama, tire, kesme işareti ve rakam kabul edilmez. Büyük/küçük harf fark etmez; Türkçe kurala göre `İ` küçük `i`, `I` küçük `ı` sayılır.
 - İlk kelime serbesttir; sonrakiler önceki kelimenin son harfiyle başlar. `ğ` ile bitene `g` ile devam edilir; `â/a`, `î/i`, `û/u` eşdeğerdir.
 - Kelime sözlükte olmalı ve sıfırlamadan beri kullanılmamış olmalı. Aynı kişi art arda oynayamaz.
-- Hatalarda ❌ ve nedeni söyleyen 5 saniyelik yanıt: sıra, biçim, sözlükte yok, yanlış harf veya kullanılmış kelime.
+- Hatalarda ❌ ve nedeni söyleyen 5 saniyelik yanıt; hatalı mesajın kendisi 10 saniye sonra silinir. Nedenler: sıra, biçim, sözlükte yok, yanlış harf veya kullanılmış kelime.
 - Sözlük: Zemberek ana sözlüğünden süzülen 26.614 madde başı, Apache 2.0 ([kaynak ve lisans](../assets/word-chain/README.md)). Çekimli biçimler ve özel isimler sözlükte yoktur.
 
 İki oyunda da yoğunlukta önce oyun durumu işlenir; tepki ve yanıt kuyrukları sınırlıdır, taşmada geri bildirim atlanır ama kabul ve toplamlar değişmez. Geçici ağ hatasında tepki 5 dakika boyunca tekrar denenir.

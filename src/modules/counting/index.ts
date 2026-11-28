@@ -63,6 +63,7 @@ export function createCountingModule(database: SqliteStore): BotModule {
         // Register committed moves for reaction recovery independently of text capacity.
         const reaction = replies.react(message, result.kind === 'accepted' ? messages.games.reactions.accepted : messages.games.reactions.rejected,
           context, messages.logs.countingReactionFailed);
+        if (result.kind === 'rejected') replies.discard(message, context.logger);
         const response = result.kind === 'rejected' ? replies.respond(context.signal, async () => {
           const content = result.reason === 'turn' ? messages.games.waitTurn : messages.counting.expected(result.expected);
           try { await replies.send(message, content, context.logger); }

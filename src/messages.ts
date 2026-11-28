@@ -385,6 +385,7 @@ export const messages = {
     fatal: 'Kritik süreç hatası.',
     startupFailed: 'Başlatma başarısız.',
     gameReplyDeleteFailed: 'Geçici oyun yanıtı silinemedi.',
+    gameMessageDeleteFailed: 'Hatalı oyun mesajı silinemedi.',
     gameFeedbackBusy: 'Oyun geri bildirimi sınırı aşıldı; oyun durumu korundu.',
     resetFailed: 'Sıfırlama başarısız.',
     resetPromptCloseFailed: 'Sıfırlama onayı kapatılamadı.',

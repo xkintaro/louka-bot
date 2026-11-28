@@ -73,6 +73,7 @@ export function createWordChainModule(database: SqliteStore): BotModule {
         // Register committed moves for reaction recovery independently of text capacity.
         const reaction = replies.react(message, result.kind === 'accepted' ? messages.games.reactions.accepted : messages.games.reactions.rejected,
           context, messages.logs.wordChainReactionFailed);
+        if (result.kind === 'rejected') replies.discard(message, context.logger);
         const response = content ? replies.respond(context.signal, async () => {
           try { await replies.send(message, content, context.logger); }
           catch (error) { context.logger.warn(messages.logs.wordChainReplyFailed, error); }

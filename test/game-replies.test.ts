@@ -24,6 +24,18 @@ test('game replies delete only the bot response five seconds after it is sent', 
   assert.equal(originalDeleted, 0);
 });
 
+test('a rejected player move is deleted ten seconds after it is discarded', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const replies = new GameReplies();
+  let deleted = 0;
+  replies.discard({ delete: async () => { deleted++; } } as unknown as Message, createLogger([], { log() {} }));
+  t.mock.timers.tick(9999);
+  await Promise.resolve(); assert.equal(deleted, 0);
+  t.mock.timers.tick(1);
+  await replies.stop();
+  assert.equal(deleted, 1);
+});
+
 test('reply deletion errors are contained and shutdown removes outstanding replies once', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const logs: string[] = [];

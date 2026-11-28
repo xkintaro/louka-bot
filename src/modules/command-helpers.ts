@@ -3,7 +3,7 @@ import { UserError, type ExecutionContext } from '../core/contracts.js';
 import { messages } from '../messages.js';
 
 export const gamePermissions = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages,
-  PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions];
+  PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AddReactions, PermissionFlagsBits.ManageMessages];
 
 export async function textChannel(id: string, context: ExecutionContext, permissions: readonly bigint[]) {
   const channel = await context.client.channels.fetch(id);
