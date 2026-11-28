@@ -1,0 +1,36 @@
+{
+  "name": "louka-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "check": "npm run typecheck && npm test && npm run build",
+    "commands:plan": "node --env-file-if-exists=.env --import tsx src/scripts/commands.ts",
+    "commands:deploy": "node --env-file-if-exists=.env --import tsx src/scripts/commands.ts --apply",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx src/scripts/database.ts migrate",
+    "db:backup": "node --env-file-if-exists=.env --import tsx src/scripts/database.ts backup",
+    "db:restore": "node --env-file-if-exists=.env --import tsx src/scripts/database.ts restore"
+  },
+  "dependencies": {
+    "@discordjs/voice": "0.19.2",
+    "@discordjs/ws": "1.2.3",
+    "@napi-rs/canvas": "^1.1.0",
+    "better-sqlite3": "^13.0.3",
+    "discord.js": "^14.26.3",
+    "typescript": "^5.9.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.14.0",
+    "tsx": "^4.20.0"
+  }
+}

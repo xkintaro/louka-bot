@@ -1,0 +1,2 @@
+# Preserve the vendored dictionary bytes and its documented SHA-256 on Windows.
+assets/word-chain/master-dictionary.dict -text
