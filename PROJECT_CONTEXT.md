@@ -1,6 +1,6 @@
 # Louka — güncel proje bağlamı
 
-Son güncelleme: **28 Kasım 2026 — Europe/Istanbul**.
+Son güncelleme: **29 Kasım 2026 — Europe/Istanbul**.
 
 Önce bunu, sonra [README](README.md) ve ilgili [docs](docs/) belgesini okuyun. Bu repo 22 Kasım 2026'da temiz bir başlangıçla yeniden oluşturuldu; önceki commit geçmişi repoda yoktur.
 
@@ -10,7 +10,7 @@ Son güncelleme: **28 Kasım 2026 — Europe/Istanbul**.
 - **Kaynak:** 10 modül, 16 komut, 16 `FEATURE_*` anahtarı, şema sürüm 1 (ilk yayının tam şeması).
 - **Doğrulama:** `npm run check` 22 Kasım 2026'da **241/241 test**, strict tip kontrolü ve derleme ile geçti.
 - **Veri:** Yerel veritabanı, yedekler ve loglar temizlik sırasında silindi; ilk açılışta boş veritabanı oluşur. Kimsenin ilerlemesi yoktu.
-- **Canlı durum:** Bot çalışmıyor. Yerel ağdan Discord'a erişim VPN (Cloudflare WARP) bağlıyken mümkün; 22 Kasım akşamı WARP bağlı değildi. Hosting seçimi kullanıcıda.
+- **Canlı durum (tarihsel, 28 Kasım):** Yayına alındı; önceki not: bot çalışmıyordu. Yerel ağdan Discord'a erişim VPN (Cloudflare WARP) bağlıyken mümkün; 22 Kasım akşamı WARP bağlı değildi. Hosting seçimi kullanıcıda.
 
 ## Son çalışma — 22 Kasım 2026, yayın öncesi temizlik
 
@@ -26,9 +26,9 @@ Uygulanan:
 - Eski commit geçmişi repo dışında `Desktop/louka-bot-history.bundle` dosyasında (213 commit, `git bundle verify` geçti). Proje klasöründe git sıfırdan başlatıldı.
 
 Bekleyen:
-- 28 Kasım: avatar/banner/ping varsayılanı kapalı yapıldı (`config.ts`, `.env`, `.env.example`, README, docs, test); `npm run check` 241/241 geçti. Henüz commit yok.
-- Kullanıcı GitHub'da eski repoyu silip yenisini açacak; ilk commit ve push kullanıcı onayıyla yapılacak.
-- Hosting'de ilk açılışta `Discord'a bağlandı` ve `Komutlar eşitlendi: count=4` kayıtları kontrol edilmeli; komut eşitleme canlıda henüz denenmedi.
+- 28 Kasım: avatar/banner/ping varsayılanı kapalı yapıldı (`config.ts`, `.env`, `.env.example`, README, docs, test); `npm run check` 241/241 geçti. İlk commit "İlk sürüm" atıldı ve origin/main'e push edildi (28 Kasım 2026).
+- GitHub reposu açıldı; hosting (bot-hosting.net) yüklemesi bekliyor.
+- Hosting: bot-hosting.net'te yayında (28 Kasım 2026 akşamı); kullanıcıya göre oyunlar oynanıyor. İlk denemede sunucuya eklenmediği için `Missing Access` (50001) alındı, bot davet edilince çözüldü. npm, better-sqlite3 kurulum betiğini engelledi (uyarı); bot yine açıldı. Yedekler veritabanıyla aynı diskte; ara sıra `backups/` indirilmeli.
 - Moderasyon açılırsa: yerel sunucuda bot rolü `</>` rolünün altında; ceza komutları o rolü taşıyan üyelere işlemez.
 - Uygulanmayan küçük riskler: kapanışta REST çağrıları `SHUTDOWN_TIMEOUT_MS`'i aşabilir; `db:migrate` süreç kilidi almaz; moderasyonda kanal kapsamlı `memberPermissions` kullanımı.
 
