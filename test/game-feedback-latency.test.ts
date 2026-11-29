@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { plainMessage } from './plain-message.js';
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
 import { Client, Events, type Message } from 'discord.js';
@@ -30,7 +31,7 @@ for (const kind of ['counting', 'word-chain'] as const) {
       detach(); release(); await tasks.drain();
       await module.stop?.(); await store.close();
     });
-    const message = { id: '123', channelId, guildId: 'guild', author: { id: 'user', bot: false },
+    const message = { ...plainMessage, id: '123', channelId, guildId: 'guild', author: { id: 'user', bot: false },
       webhookId: null, system: false, content: kind === 'counting' ? '9' : '123',
       async react() { reacting = true; await reaction; reactionFinished = true; },
       async reply() { ++sent; return { async delete() {} }; },

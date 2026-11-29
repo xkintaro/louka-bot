@@ -17,6 +17,13 @@ interface PendingReaction {
   timer?: ReturnType<typeof setTimeout>;
 }
 
+/** Bot, webhook (slash command replies included), attachment, sticker, embed or empty messages are never game moves. */
+export function isOffTopic(message: Pick<Message, 'author' | 'webhookId' | 'attachments' | 'stickers' | 'embeds' | 'content'>, selfId: string | undefined): boolean {
+  if (message.author.id === selfId) return false;
+  return message.author.bot || message.webhookId !== null || message.attachments.size > 0 || message.stickers.size > 0
+    || message.embeds.length > 0 || message.content.trim() === '';
+}
+
 /** The bot's temporary replies and rejected player moves are deleted; accepted moves stay intact. */
 export class GameReplies {
   private readonly timers = new Map<ReturnType<typeof setTimeout>, () => void>();
@@ -99,9 +106,18 @@ export class GameReplies {
   }
 
   /** A rejected player move disappears from the game channel after ten seconds. */
-  discard(message: Pick<Message, 'delete'>, logger: Logger): void {
+  discard(message: Pick<Message, 'delete'>, logger: Logger, delay = 10_000): void {
     if (this.closed || this.timers.size + this.pending.size + this.sending >= 256) { logger.warn(messages.logs.gameFeedbackBusy); return; }
-    this.removeLater(message, 10_000, messages.logs.gameMessageDeleteFailed, logger);
+    this.removeLater(message, delay, messages.logs.gameMessageDeleteFailed, logger);
+  }
+
+  /** Anything in a game channel that is not a game move: warn, then remove the warning and the message after five seconds. */
+  async stray(message: Pick<Message, 'reply' | 'delete'>, signal: AbortSignal, logger: Logger): Promise<void> {
+    this.discard(message, logger, 5_000);
+    await this.respond(signal, async () => {
+      try { await this.send(message, messages.games.offTopic, logger); }
+      catch (error) { logger.warn(messages.logs.gameReplyFailed, error); }
+    }, logger);
   }
 
   private removeLater(target: Pick<Message, 'delete'>, delay: number, failure: string, logger: Logger): void {

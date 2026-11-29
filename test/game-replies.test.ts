@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Client, Events, type Message } from 'discord.js';
-import { GameReplies } from '../src/modules/game-replies.js';
+import { GameReplies, isOffTopic } from '../src/modules/game-replies.js';
 import { createLogger } from '../src/core/logger.js';
+import { plainMessage } from './plain-message.js';
 import { setImmediate } from 'node:timers/promises';
 import { Registry } from '../src/core/registry.js';
 import { TaskGroup } from '../src/core/tasks.js';
@@ -34,6 +35,33 @@ test('a rejected player move is deleted ten seconds after it is discarded', asyn
   t.mock.timers.tick(1);
   await replies.stop();
   assert.equal(deleted, 1);
+});
+
+test('a stray message and the bot warning are both deleted five seconds later', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const replies = new GameReplies();
+  let strayDeleted = 0, warningDeleted = 0; const warnings: string[] = [];
+  const message = { delete: async () => { strayDeleted++; },
+    reply: async (reply: { content: string }) => { warnings.push(reply.content); return { delete: async () => { warningDeleted++; } }; } } as unknown as Message;
+  await replies.stray(message, new AbortController().signal, createLogger([], { log() {} }));
+  assert.deepEqual(warnings, ['Bu kanal oyun için ayrılmış.']);
+  t.mock.timers.tick(4999); await Promise.resolve();
+  assert.equal(strayDeleted + warningDeleted, 0);
+  t.mock.timers.tick(1); await replies.stop();
+  assert.equal(strayDeleted, 1); assert.equal(warningDeleted, 1);
+});
+
+test('only game moves from people are on topic and the bot own messages are left alone', () => {
+  const base = { ...plainMessage, author: { id: 'person', bot: false }, content: '5' };
+  const check = (override: object, self = 'self') => isOffTopic({ ...base, ...override } as unknown as Message, self);
+  assert.equal(check({}), false);
+  assert.equal(check({ author: { id: 'other', bot: true } }), true);
+  assert.equal(check({ webhookId: 'hook' }), true);
+  assert.equal(check({ attachments: { size: 1 } }), true);
+  assert.equal(check({ stickers: { size: 1 } }), true);
+  assert.equal(check({ embeds: [{}] }), true);
+  assert.equal(check({ content: '  ' }), true);
+  assert.equal(check({ author: { id: 'self', bot: true }, content: 'Bu kanal oyun için ayrılmış.' }), false);
 });
 
 test('reply deletion errors are contained and shutdown removes outstanding replies once', async (t) => {

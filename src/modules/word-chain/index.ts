@@ -4,7 +4,7 @@ import { UserError, type BotModule } from '../../core/contracts.js';
 import type { SqliteStore } from '../../storage/database.js';
 import { WordChainService, nextLetter } from './service.js';
 import { loadDictionary } from './dictionary.js';
-import { GameReplies } from '../game-replies.js';
+import { GameReplies, isOffTopic } from '../game-replies.js';
 import { ResetConfirmations } from '../reset-confirmations.js';
 import { gamePermissions, replyCommitted, textChannel } from '../command-helpers.js';
 
@@ -59,7 +59,12 @@ export function createWordChainModule(database: SqliteStore): BotModule {
         },
       });
       registrar.on(Events.MessageCreate, async (context, message) => {
-        if (message.guildId !== context.guildId || message.author.bot || message.webhookId || message.system) return;
+        if (message.guildId !== context.guildId || message.system) return;
+        if (isOffTopic(message, context.client.user?.id)) {
+          if (game.state().channel_id === message.channelId) await replies.stray(message, context.signal, context.logger);
+          return;
+        }
+        if (message.author.bot || message.webhookId) return;
         const result = game.play({ channelId: message.channelId, userId: message.author.id, messageId: message.id, content: message.content });
         if (result.kind === 'ignored') return;
         // Capture the expected letter before awaiting Discord; later moves may change it.

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { plainMessage } from './plain-message.js';
 import assert from 'node:assert/strict';
 import { Client, Events, type ClientEvents, type Message } from 'discord.js';
 import { setImmediate } from 'node:timers/promises';
@@ -80,7 +81,7 @@ test('thirty-seven accepted counting moves all receive checkmarks after a blocke
   const users = ['111111111111111111', '222222222222222222'];
   const sent: string[] = [];
   for (let i = 0; i < 37; ++i) {
-    context.client.emit(Events.MessageCreate, { id: String(100 + i), guildId: 'guild', channelId: 'channel',
+    context.client.emit(Events.MessageCreate, { ...plainMessage, id: String(100 + i), guildId: 'guild', channelId: 'channel',
       content: String(i + 1), author: { id: users[i % 2], bot: false },
       async react(emoji: string) { sent.push(emoji); await blocked.promise; },
       async reply() { throw new Error('accepted moves must not send rejection text'); },

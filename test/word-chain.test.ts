@@ -1,9 +1,10 @@
+import { plainMessage } from './plain-message.js';
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Client, Events, type ClientEvents, type ChatInputCommandInteraction } from 'discord.js';
+import { Client, Collection, Events, type ClientEvents, type ChatInputCommandInteraction } from 'discord.js';
 import { SqliteStore } from '../src/storage/database.js';
 import { WordChainService } from '../src/modules/word-chain/service.js';
 import { loadDictionary, normalizeWord, parseDictionary } from '../src/modules/word-chain/dictionary.js';
@@ -28,7 +29,7 @@ test('accepted word survives a reaction timeout and reconnect restores its origi
   t.after(async () => { detach(); await module.stop?.(); });
   let online = false, originalAttempts = 0;
   const successful: string[] = [], warnings: string[] = [];
-  const original = { id: '100', guildId: 'guild', channelId: 'channel', content: 'elma', author: { id: a, bot: false },
+  const original = { ...plainMessage, id: '100', guildId: 'guild', channelId: 'channel', content: 'elma', author: { id: a, bot: false },
     async react(emoji: string) { ++originalAttempts; if (!online) throw { code: 'ECONNRESET' }; successful.push(emoji); },
     async reply() { throw new Error('accepted word must not produce a text reply'); },
   };
@@ -170,12 +171,19 @@ test('adapter replies briefly to rejected words, ignores unrelated messages, and
   t.after(registry.bind({ client, guildId: 'guild', logger, signal: new AbortController().signal }, tasks));
   const reactions: string[] = []; let messages = 0;
   const replies: Array<{ content: string; allowedMentions: { parse: string[]; repliedUser: boolean } }> = [];
-  const message = { guildId: 'guild', channelId: 'channel', id: '100', content: 'elma',
+  const message = { ...plainMessage, guildId: 'guild', channelId: 'channel', id: '100', content: 'elma',
     author: { id: a, bot: false, send: async () => { messages++; } },
     react: async (emoji: string) => { reactions.push(emoji); }, reply: async (reply: typeof replies[number]) => { replies.push(reply); return { delete: async () => {} }; } };
   const emit = (override: object) => client.emit(Events.MessageCreate, { ...message, ...override } as unknown as ClientEvents[Events.MessageCreate][0]);
-  for (const override of [{ guildId: null }, { guildId: 'other' }, { channelId: 'other' }, { author: { id: a, bot: true } }, { webhookId: 'hook' }, { system: true }]) emit(override);
+  for (const override of [{ guildId: null }, { guildId: 'other' }, { channelId: 'other' }, { system: true },
+    { author: { id: a, bot: true }, channelId: 'other' }]) emit(override);
+  await tasks.drain(); assert.equal(reactions.length, 0); assert.equal(replies.length, 0);
+  const removed: string[] = [];
+  const strays = [{ author: { id: 'other-bot', bot: true } }, { webhookId: 'hook' }, { attachments: new Collection([['1', {}]]) }, { content: '' }];
+  for (const override of strays) emit({ ...override, id: '90', delete: async () => { removed.push('stray'); } });
   await tasks.drain(); assert.equal(reactions.length, 0);
+  assert.deepEqual(replies.map(reply => reply.content), strays.map(() => 'Bu kanal oyun için ayrılmış.'));
+  replies.length = 0;
   emit({}); await tasks.drain(); assert.equal(replies.length, 0);
   emit({ id: '101', content: 'armut' }); await tasks.drain();
   assert.deepEqual(reactions, ['✅', '❌']); assert.equal(messages, 0);

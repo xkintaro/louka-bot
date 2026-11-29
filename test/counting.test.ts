@@ -1,3 +1,4 @@
+import { plainMessage } from './plain-message.js';
 import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -66,7 +67,7 @@ test('rejected counting moves reply with a short reason without DMs or mentions'
   t.after(detach);
   let messages = 0, reactions = 0;
   const replies: Array<{ content: string; allowedMentions: { parse: string[]; repliedUser: boolean } }> = [];
-  client.emit(Events.MessageCreate, { guildId: 'guild', channelId: 'channel', id: '101', content: '9',
+  client.emit(Events.MessageCreate, { ...plainMessage, guildId: 'guild', channelId: 'channel', id: '101', content: '9',
     author: { id: a, bot: false, send: async () => { messages++; } },
     react: async () => { reactions++; }, reply: async (reply: typeof replies[number]) => { replies.push(reply); return { delete: async () => {} }; },
   } as unknown as ClientEvents[Events.MessageCreate][0]);
@@ -75,7 +76,7 @@ test('rejected counting moves reply with a short reason without DMs or mentions'
   assert.equal(reactions, 1);
   assert.equal(replies[0]?.content, 'Başka bir oyuncuyu bekle.');
   assert.deepEqual(replies[0]?.allowedMentions, { parse: [], repliedUser: false });
-  client.emit(Events.MessageCreate, { guildId: 'guild', channelId: 'channel', id: '102', content: '9',
+  client.emit(Events.MessageCreate, { ...plainMessage, guildId: 'guild', channelId: 'channel', id: '102', content: '9',
     author: { id: b, bot: false }, react: async () => { throw new Error('Missing Permissions'); },
     reply: async (reply: typeof replies[number]) => { replies.push(reply); return { delete: async () => {} }; },
   } as unknown as ClientEvents[Events.MessageCreate][0]);
@@ -178,7 +179,7 @@ test('message adapter ignores bots, webhooks, system messages and unrelated chan
   const detach = registry.bind({ client, guildId: 'guild', logger, signal: new AbortController().signal }, tasks);
   t.after(detach);
   let reactions = 0;
-  const message = { guildId: 'guild', channelId: 'channel', author: { id: a, bot: false }, id: '100', content: '1',
+  const message = { ...plainMessage, guildId: 'guild', channelId: 'channel', author: { id: a, bot: false }, id: '100', content: '1',
     react: async () => { reactions++; }, reply: async () => {} };
   for (const override of [{ guildId: 'other' }, { channelId: 'other' }, { author: { id: a, bot: true } }, { webhookId: 'webhook' }, { system: true }]) {
     client.emit(Events.MessageCreate, { ...message, ...override } as unknown as ClientEvents[Events.MessageCreate][0]);

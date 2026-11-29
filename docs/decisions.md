@@ -8,7 +8,7 @@
 - **Kelime oyunu olduğu gibi kalır.** Yaklaşık 5 bin kelimeden sonra `ı` ile biten kelimelerin fazlalığı nedeniyle zincir tıkanabilir; bilinçli olarak değiştirilmedi.
 - Yönetim komutları `/özellik işlem` düzenindedir, kökler tiresizdir. Disable/disabled komutları ve tek seferlik join eklenmez.
 - Sıfırlama 30 saniyelik, sahibine özel butonlu onaydır. Oyun sıfırlaması kanal ayarını ve kişisel toplamları silmez.
-- Oyunlar ✅/❌ ve hatada 5 saniyelik kısa yanıt kullanır; hatalı mesajın kendisi 10 saniye sonra silinir (Mesajları Yönet izni gerekir); DM ve etiket yoktur.
+- Oyunlar ✅/❌ ve hatada 5 saniyelik kısa yanıt kullanır; hatalı mesajın kendisi 10 saniye sonra silinir (Mesajları Yönet izni gerekir); oyun kanalındaki oyun dışı mesajlar (başka bot, görsel vb.) uyarıyla birlikte 5 saniye sonra silinir; DM ve etiket yoktur.
 
 ## Yapılandırma ve işletim
 

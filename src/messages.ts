@@ -47,6 +47,7 @@ export const messages = {
     setupDescription: 'Oyun kanalını seçer.',
     statusDescription: 'Oyun durumunu gösterir.',
     waitTurn: 'Başka bir oyuncuyu bekle.',
+    offTopic: 'Bu kanal oyun için ayrılmış.',
   },
   counting: {
     description: 'Sayı sayma oyununu yönetir.',
@@ -385,6 +386,7 @@ export const messages = {
     fatal: 'Kritik süreç hatası.',
     startupFailed: 'Başlatma başarısız.',
     gameReplyDeleteFailed: 'Geçici oyun yanıtı silinemedi.',
+    gameReplyFailed: 'Oyun kanalı uyarısı gönderilemedi.',
     gameMessageDeleteFailed: 'Hatalı oyun mesajı silinemedi.',
     gameFeedbackBusy: 'Oyun geri bildirimi sınırı aşıldı; oyun durumu korundu.',
     resetFailed: 'Sıfırlama başarısız.',
