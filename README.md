@@ -14,7 +14,7 @@
   <br />
 
   <p>
-     A fun Discord bot with counting and word chain games for one server.
+     A Discord bot for one server with games, moderation and logging.
   </p>
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
@@ -42,7 +42,7 @@ The word chain dictionary comes from the [Zemberek NLP](https://github.com/ahmet
 
 ## <a id="about"></a> 📋 About
 
-**Louka** is a Discord bot built for a single server. It runs counting and word chain games in their own channels, draws a game profile card and a compatibility image, and also includes moderation, a log channel and voice idling that are off by default. Every command is switched on or off on its own with a `FEATURE_` key in `.env`.
+**Louka** is a Discord bot built for a single server. It runs counting and word chain games in their own channels, draws a game profile card and a compatibility image, and adds a moderation toolkit with numbered cases and a detailed log channel. Moderation, the log channel and voice idling are off by default, and every command is switched on or off on its own with a `FEATURE_` key in `.env`.
 
 The bot speaks Turkish. Replies, command descriptions and image labels are all Turkish, and the word chain uses a Turkish dictionary.
 
@@ -53,8 +53,8 @@ The bot speaks Turkish. Replies, command descriptions and image labels are all T
 - **Profile card**: `/profile` sends a PNG card with the avatar, name and lifetime totals of both games.
 - **Ship**: `/ship` sends a random compatibility percentage as an image for two members.
 - **Feature switches**: Turn each command on or off with its own `FEATURE_` key, and the bot only registers the commands that are on.
-- **Moderation**: `/warn`, `/timeout`, `/kick`, `/ban` and `/history` keep numbered cases, and `/clear` and `/channel` clean up and lock channels. All are off by default.
-- **Log channel**: `/logs` records server events in a channel, with each log group switched on or off separately. Off by default.
+- **Moderation**: `/warn`, `/timeout`, `/kick`, `/ban` and `/history` keep numbered cases with reasons written to the audit log, warnings can trigger an automatic timeout, and `/clear` and `/channel` clean up and lock channels. All are off by default.
+- **Log channel**: `/logs` records messages, members, punishments, voice, channels, roles and AutoMod events in a channel together with the responsible moderator, and each log group is switched on or off separately. Off by default.
 - **Voice idling**: `/jumpvoice` keeps the bot in a chosen voice channel. Off by default.
 - **Utility commands**: `/avatar`, `/banner` and `/ping` are available as optional commands.
 - **Database and backups**: Game progress is stored in SQLite with automatic backups and scripts for backup and restore.

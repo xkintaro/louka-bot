@@ -14,7 +14,7 @@
   <br />
 
   <p>
-     Tek sunucu için sayı sayma ve kelime türetme oyunlu eğlence botu.
+     Tek sunucu için oyun, moderasyon ve kayıt özellikli Discord botu.
   </p>
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white)
@@ -42,7 +42,7 @@ Kelime türetme sözlüğü [Zemberek NLP](https://github.com/ahmetaa/zemberek-n
 
 ## <a id="about"></a> 📋 Hakkında
 
-**Louka**, tek bir Discord sunucusu için geliştirilmiş bir bottur. Sayı sayma ve kelime türetme oyunlarını kendi kanallarında yürütür, oyun profili kartı ile uyum görseli çizer. Varsayılan olarak kapalı moderasyon, kayıt kanalı ve ses özellikleri de içerir. Her komut `.env` içindeki bir `FEATURE_` anahtarıyla ayrı ayrı açılıp kapatılır.
+**Louka**, tek bir Discord sunucusu için geliştirilmiş bir bottur. Sayı sayma ve kelime türetme oyunlarını kendi kanallarında yürütür, oyun profili kartı ile uyum görseli çizer, numaralı vakalarla çalışan bir moderasyon araç takımı ve ayrıntılı bir kayıt kanalı ekler. Moderasyon, kayıt kanalı ve ses özellikleri varsayılan olarak kapalıdır, her komut `.env` içindeki bir `FEATURE_` anahtarıyla ayrı ayrı açılıp kapatılır.
 
 Bot Türkçe konuşur. Yanıtlar, komut açıklamaları ve görsel etiketleri Türkçedir, kelime türetme de Türkçe bir sözlük kullanır.
 
@@ -53,8 +53,8 @@ Bot Türkçe konuşur. Yanıtlar, komut açıklamaları ve görsel etiketleri T�
 - **Profil kartı**: `/profile` avatarı, adı ve iki oyundaki toplam hamle sayısını içeren bir PNG kart gönderir.
 - **Ship**: `/ship` iki üye için rastgele bir uyum yüzdesini görsel olarak gönderir.
 - **Özellik anahtarları**: Her komutu kendi `FEATURE_` anahtarıyla açıp kapatın, bot yalnızca açık komutları kaydeder.
-- **Moderasyon**: `/warn`, `/timeout`, `/kick`, `/ban` ve `/history` numaralı vakalar tutar, `/clear` ve `/channel` kanalları temizler ve kilitler. Hepsi varsayılan olarak kapalıdır.
-- **Kayıt kanalı**: `/logs` sunucu olaylarını bir kanala kaydeder, her kayıt grubu ayrı ayrı açılıp kapatılır. Varsayılan olarak kapalıdır.
+- **Moderasyon**: `/warn`, `/timeout`, `/kick`, `/ban` ve `/history` numaralı vakalar tutar ve nedenleri denetim kaydına yazar, uyarılar otomatik susturmayı tetikleyebilir, `/clear` ve `/channel` kanalları temizler ve kilitler. Hepsi varsayılan olarak kapalıdır.
+- **Kayıt kanalı**: `/logs` mesaj, üye, ceza, ses, kanal, rol ve AutoMod olaylarını sorumlu yetkiliyle birlikte bir kanala kaydeder, her kayıt grubu ayrı ayrı açılıp kapatılır. Varsayılan olarak kapalıdır.
 - **Ses kanalında bekleme**: `/jumpvoice` botu seçilen ses kanalında bekletir. Varsayılan olarak kapalıdır.
 - **Yardımcı komutlar**: `/avatar`, `/banner` ve `/ping` isteğe bağlı komutlardır.
 - **Veritabanı ve yedekler**: Oyun ilerlemesi SQLite içinde saklanır, otomatik yedek alınır ve yedekleme ile geri yükleme için betikler vardır.
