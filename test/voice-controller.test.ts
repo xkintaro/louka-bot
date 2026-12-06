@@ -74,12 +74,12 @@ test('voice settings survive reopening and clear persists without touching other
   const module = createVoiceIdleModule(store);
   module.register({ command() {}, afterCommand() {}, afterReset() {}, reportReset() {}, on() {} });
   store.open(); settings.setChannel('345678901234567890'); await store.close();
-  store.open(); assert.equal(settings.channel(), '345678901234567890');
+  store.open(); assert.equal(settings.state().channelId, '345678901234567890');
   assert.equal(settings.state().enabled, true);
   // Compatibility with settings saved by the former pause command; no pause API remains.
   store.db.prepare('UPDATE voice_idle_settings SET enabled = 0').run(); await store.close(); store.open();
   assert.deepEqual(settings.state(), { channelId: '345678901234567890', enabled: false });
   settings.setChannel('345678901234567890'); assert.equal(settings.state().enabled, true);
-  settings.setChannel(null); await store.close(); store.open(); assert.equal(settings.channel(), null);
+  settings.setChannel(null); await store.close(); store.open(); assert.equal(settings.state().channelId, null);
   assert.equal(settings.state().enabled, false);
 });

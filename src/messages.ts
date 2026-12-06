@@ -115,7 +115,6 @@ export const messages = {
     deleteChoices: [
       { name: 'Silme', value: 0 }, { name: 'Son 1 saat', value: 3600 }, { name: 'Son 1 gün', value: 86_400 }, { name: 'Son 7 gün', value: 604_800 },
     ],
-    kinds: caseKinds,
     noReason,
     duration,
     warned: (caseId: number | null, userId: string) => `${casePrefix(caseId)}<@${userId}> uyarıldı.`,

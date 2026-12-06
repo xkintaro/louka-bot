@@ -69,10 +69,7 @@ export function createVoiceIdleModule(database: SqliteStore, adapter: VoiceIdleA
           if (!observed.has(current)) {
             observed.add(current);
             current.on('error', (error) => { context.logger.warn(messages.logs.voiceError, error); controller.changed(); });
-            current.on(VoiceConnectionStatus.Disconnected, () => {
-              if (automaticChannel) controller.changed();
-
-            });
+            current.on(VoiceConnectionStatus.Disconnected, () => { if (automaticChannel) controller.changed(); });
           }
           try {
             await adapter.ready(current, AbortSignal.any([signal, AbortSignal.timeout(15_000)]));
@@ -135,16 +132,14 @@ export function createVoiceIdleModule(database: SqliteStore, adapter: VoiceIdleA
           }
           if (action !== 'setup') throw new UserError(messages.common.commandUnavailable);
           const selected = interaction.options.getChannel('channel', true);
-          if (action === 'setup') {
-            const revision = ++settingsRevision;
-            const channel = await channelFor(selected.id, context, false);
-            context.signal.throwIfAborted();
-            if (revision !== settingsRevision) throw new UserError(messages.common.canceled);
-            settings.setChannel(channel.id);
-            automaticChannel = channel.id;
-            controller.configure(channel.id);
-            await replyCommitted(interaction, context, messages.voice.automaticChannel(channel.id));
-          }
+          const revision = ++settingsRevision;
+          const channel = await channelFor(selected.id, context, false);
+          context.signal.throwIfAborted();
+          if (revision !== settingsRevision) throw new UserError(messages.common.canceled);
+          settings.setChannel(channel.id);
+          automaticChannel = channel.id;
+          controller.configure(channel.id);
+          await replyCommitted(interaction, context, messages.voice.automaticChannel(channel.id));
         },
       });
     },
