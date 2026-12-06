@@ -10,7 +10,7 @@ export interface ShipPerson {
 export async function renderShip(left: ShipPerson, right: ShipPerson, score: number): Promise<Buffer> {
   if (!Number.isInteger(score) || score < 0 || score > 100) throw new RangeError(messages.errors.invalidShipScore);
   const [background, first, second] = await Promise.all([
-    cardBackground(900, 450, 8),
+    cardBackground('ship'),
     loadImage(left.avatar), loadImage(right.avatar),
   ]);
   const canvas = createCanvas(900, 450);

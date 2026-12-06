@@ -12,7 +12,7 @@ export interface ProfileCard {
 /** Presentation only: changing this layout does not change stored totals. */
 export async function renderProfile(profile: ProfileCard): Promise<Buffer> {
   const [background, avatar] = await Promise.all([
-    cardBackground(1000, 500, 12),
+    cardBackground('profile'),
     loadImage(profile.avatar),
   ]);
   const canvas = createCanvas(1000, 500);

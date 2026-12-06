@@ -10,7 +10,7 @@ export function createProfileModule(database: SqliteStore): BotModule {
   const stats = new GameStatsService(database);
   return {
     id: 'profile',
-    async start() { await warmCards(); },
+    async start() { await warmCards('profile'); },
     register(registrar) {
       registrar.command({
         data: new SlashCommandBuilder().setName('profile').setDescription(messages.profile.description)

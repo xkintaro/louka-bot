@@ -8,7 +8,7 @@ import { avatar, cardWork, warmCards } from '../card-assets.js';
 export function createShipModule(): BotModule {
   return {
     id: 'ship',
-    async start() { await warmCards(); },
+    async start() { await warmCards('ship'); },
     register(registrar) {
       registrar.command({
         data: new SlashCommandBuilder().setName('ship').setDescription(messages.ship.description)
