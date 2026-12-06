@@ -1,11 +1,9 @@
 # Proje bağlamı
 
-- Çalışmaya başlamadan önce `PROJECT_CONTEXT.md` dosyasını okuyun; ilgili ayrıntılar için README ve docs altındaki belgeleri inceleyin.
-- Anlamlı kod, özellik, mimari, ürün kararı veya işletim değişikliğinden sonra `PROJECT_CONTEXT.md` dosyasını aynı çalışma kapsamında güncelleyin. Tarih, tamamlanan/bekleyen işler, test sonuçları ve commit/yayın durumu gerçek durumu yansıtsın.
+- Çalışmaya başlamadan önce README ve docs altındaki ilgili belgeleri inceleyin.
 - Kullanıcı kararı, öneri ve uygulanmış davranışı birbirinden açıkça ayırın. Yeni sohbette çalıştırılacak işi eski planlardan kendiliğinden başlatmayın.
-- PID, log ve bağlantı bilgilerini tarihsel doğrulama olarak kaydedin; kontrol etmeden hâlen geçerli olduklarını varsaymayın.
-- Token, `.env` içeriği, özel anahtar veya gerçek kullanıcı oyun verilerini bağlam belgelerine yazmayın.
-- Belgeyi güncellemek otomatik commit/push, Discord yayını veya canlı veriyi sıfırlama talimatı değildir; bunları oturumdaki kullanıcı yetkisi kapsamında ele alın.
+- Token, `.env` içeriği, özel anahtar veya gerçek kullanıcı oyun verilerini belgelere yazmayın.
+- Commit/push, Discord yayını ve canlı veriyi sıfırlama oturumdaki kullanıcı yetkisi kapsamında yapılır.
 
 # Kullanıcı metinleri
 

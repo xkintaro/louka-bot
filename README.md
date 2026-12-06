@@ -38,6 +38,4 @@ Bot açılışta komutları sunucuya kendisi yükler. Ücretsiz hosting'de başl
 - [Bot metinleri](docs/message-style.md): `src/messages.ts` ve metin üslubu.
 - [Kararlar](docs/decisions.md): ürün ve teknik kararlar.
 
-Devam eden çalışmanın güncel durumu [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) içindedir.
-
 Kelime oyunu sözlüğü Zemberek projesinden alınmıştır (Apache 2.0): [assets/word-chain](assets/word-chain/README.md).
