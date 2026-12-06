@@ -1,80 +1,80 @@
-# Kurulum ve hosting
+# Setup and hosting
 
-## Discord tarafı
+## Discord side
 
-1. [Developer Portal](https://discord.com/developers/applications)'da uygulama oluşturun. **Bot** bölümünde token alın ve **Message Content Intent**'i açın (oyunlar mesaj içeriğini okur). `FEATURE_LOGS=on` kullanılacaksa **Server Members Intent** de açılmalıdır.
-2. **OAuth2 → URL Generator**'da `bot` ve `applications.commands` kapsamlarıyla davet bağlantısı oluşturup botu sunucuya ekleyin.
-3. Eğlence özellikleri için bot izinleri: Kanalı Görüntüle, Mesaj Gönder, Mesaj Geçmişini Oku, Tepki Ekle, Mesajları Yönet (hatalı oyun mesajlarını silmek için), Dosya Ekle. Yönetici izni gerekmez. Moderasyon, kayıt veya ses açılırsa [özellikler](features.md) belgesindeki izinler eklenir ve bot rolü yönetilecek rollerin üstüne taşınır.
+1. Create an application in the [Developer Portal](https://discord.com/developers/applications). Under **Bot**, get the token and enable **Message Content Intent** (the games read message content). If `FEATURE_LOGS=on` is used, enable **Server Members Intent** as well.
+2. Under **OAuth2 → URL Generator**, create an invite link with the `bot` and `applications.commands` scopes and add the bot to the server.
+3. Bot permissions for the fun features: View Channel, Send Messages, Read Message History, Add Reactions, Manage Messages (to delete wrong game messages) and Attach Files. Administrator is not needed. If moderation, logging or voice is turned on, add the permissions listed in [features](features.md) and move the bot's role above the roles it should manage.
 
-## Ayarlar
+## Configuration
 
-Bütün ayarlar ortam değişkenidir. Yerelde `.env.example` dosyası `.env` olarak kopyalanır; hosting'de aynı değişkenler panelin ortam değişkenleri bölümüne girilir veya `.env` dosyası yüklenir. Panelde tanımlı değer `.env`'dekinin önüne geçer. Her satırın açıklaması [.env.example](../.env.example) içindedir.
+All settings are environment variables. Locally, copy `.env.example` to `.env`; on a host, enter the same variables in the panel's environment section or upload a `.env` file. A value set in the panel takes precedence over `.env`. Every line is explained in [.env.example](../.env.example).
 
-| Değişken | Varsayılan | Açıklama |
+| Variable | Default | Description |
 |---|---|---|
-| `DISCORD_TOKEN` | — | Zorunlu. Bot token'ı. |
-| `DISCORD_GUILD_ID` | — | Zorunlu. Botun çalışacağı sunucu. |
-| `FEATURE_<KOMUT>` | eğlence `on`, diğerleri `off` | Komut başına aç/kapat: `on`/`off` (`true`/`false`, `1`/`0`). |
-| `COMMAND_SYNC` | `on` | Açılışta sunucunun komut listesini açık komutlarla değiştirir. |
-| `DISCORD_APPLICATION_ID` | — | Yalnızca `npm run commands:deploy` için. |
-| `DATABASE_PATH` | `data/louka.sqlite` | Veritabanı dosyası. |
-| `DATABASE_BACKUP_DIR` | `backups` | Otomatik yedek klasörü. |
-| `DATABASE_BACKUP_DAYS` | `7` | Son yedek bu kadar günden eskiyse yeni yedek alınır; `0` kapatır. |
-| `DATABASE_BACKUP_KEEP` | `4` | Saklanan otomatik yedek sayısı; `0` hiçbirini silmez. |
-| `SHUTDOWN_TIMEOUT_MS` | `10000` | Kapanışta açık işler için en uzun bekleme. |
+| `DISCORD_TOKEN` | — | Required. Bot token. |
+| `DISCORD_GUILD_ID` | — | Required. The server the bot runs in. |
+| `FEATURE_<COMMAND>` | fun `on`, others `off` | Per-command switch: `on`/`off` (also `true`/`false`, `1`/`0`). |
+| `COMMAND_SYNC` | `on` | On startup, replaces the server's command list with the enabled commands. |
+| `DISCORD_APPLICATION_ID` | — | Only for `npm run commands:deploy`. |
+| `DATABASE_PATH` | `data/louka.sqlite` | Database file. |
+| `DATABASE_BACKUP_DIR` | `backups` | Automatic backup folder. |
+| `DATABASE_BACKUP_DAYS` | `7` | A new backup is taken when the latest is at least this many days old (0–365); `0` disables automatic backups. |
+| `DATABASE_BACKUP_KEEP` | `4` | Number of automatic backups kept (0–1000); `0` deletes none. |
+| `SHUTDOWN_TIMEOUT_MS` | `10000` | Longest wait for open work on shutdown (1000–60000). |
 
-Hatalı değer açılışı durdurur ve hatalı değişkenin adını yazar. Bir özelliğin bütün komutları kapalıysa o özelliğin modülü yüklenmez; intent'leri ve olay dinleyicileri de devreye girmez. Ayar değişikliği yeniden başlatınca geçerli olur; `COMMAND_SYNC=on` iken kapatılan komutlar sunucudan da kalkar.
+An invalid value stops startup and names the variable. If all commands of a feature are off, its module is not loaded, so its intents and event listeners are not used either. Changes take effect after a restart; with `COMMAND_SYNC=on`, switched-off commands also disappear from the server.
 
-## Başlatma
+## Starting
 
-Node.js 22.14 veya üstü gerekir.
+Node.js 22.14 or later is required.
 
 ```sh
 npm ci
 npm start
 ```
 
-`npm start` ve `node index.js` aynıdır. Başlatıcı:
+`npm start` and `node index.js` are the same. The launcher:
 
-1. `.env` dosyası varsa yükler.
-2. `src/` içindeki bir dosya `dist/` karşılığından yeniyse veya `dist/` yoksa kodu tip kontrolü yapmadan çevirir. Bu yol tam derlemeden daha az bellek kullanır; tip kontrolü `npm run check` ile yapılır.
-3. Botu açar: ayarları doğrular, aynı makinede ikinci kopyayı engelleyen süreç kilidini alır, gerekiyorsa veritabanı şemasını kurar veya yükseltir, Discord'a bağlanır ve komutları eşitler.
+1. Loads `.env` if it exists.
+2. If `dist/` is missing or a file in `src/` is newer than its `dist/` counterpart, transpiles the code without type checking. This uses less memory than a full build; type checking is done by `npm run check`.
+3. Starts the bot: validates the settings, takes the process lock that prevents a second copy on the same machine, creates or upgrades the database schema if needed, connects to Discord and syncs the commands.
 
-Ölçülen bellek: çalışan bot yaklaşık 80 MB; ilk açılıştaki çeviri dahil en yüksek değer yaklaşık 165 MB.
+Measured memory: about 80 MB while running; about 165 MB peak including the first-start transpile.
 
-## Hosting kontrol listesi
+## Hosting checklist
 
-- Node 22 seçin. Başlatma komutu `npm start`; dosya adı soruluyorsa `index.js`.
-- `npm install` veya `npm ci` çalışmalı. Çeviri için gereken TypeScript normal bağımlılıktır; geliştirme paketleri kurulmasa da bot açılır.
-- **Kalıcı disk şarttır.** `DATABASE_PATH` ve `DATABASE_BACKUP_DIR` yeniden başlatmada silinmeyen bir yerde olmalı; yoksa oyun ilerlemesi ve profil toplamları sıfırlanır.
-- En az 256 MB RAM önerilir.
-- Aynı token'la tek kopya çalıştırın. Farklı makinelerdeki iki kopya birbirini engelleyemez ve her mesajı iki kez işler.
-- Bot kendi başına yeniden başlamaz; çökme veya kapanmada yeniden başlatma hosting'in işidir.
+- Choose Node 22. Start command `npm start`; if a file name is asked for, `index.js`.
+- `npm install` or `npm ci` must run. TypeScript, needed for the transpile, is a regular dependency, so the bot starts even without dev dependencies.
+- **Persistent storage is required.** `DATABASE_PATH` and `DATABASE_BACKUP_DIR` must point to a location that survives restarts, otherwise game progress and profile totals are lost.
+- At least 256 MB RAM is recommended.
+- Run a single copy per token. Copies on different machines cannot block each other and would process every message twice.
+- The bot does not restart itself; restarting after a crash or exit is the host's job.
 
-## İzleme
+## Monitoring
 
-- `info` kayıtları stdout'a, `warn` ve `error` kayıtları stderr'e JSON olarak gider. Token ve mesaj içeriği yazılmaz.
-- Açılışta `Discord'a bağlandı: ...` ve `Komutlar eşitlendi: count=N` kayıtları görünür.
-- Dakikada bir sağlık kaydı: aktif iş sayısı, bellek, olay döngüsü gecikmesi, hazır durumu ve Gateway ping'i.
-- `/ping` gecikmeyi, `/logs status` (açıksa) kayıt teslim durumunu gösterir.
+- `info` entries go to stdout, `warn` and `error` entries to stderr, as JSON lines. Tokens and message content are not written.
+- On startup you should see `Discord'a bağlandı: ...` (connected) and `Komutlar eşitlendi: count=N` (commands synced).
+- A health entry is written every minute: active tasks, memory, event-loop delay, ready state and gateway ping.
+- `/ping` shows latency; `/logs status` (if enabled) shows log delivery.
 
-## Yedek ve geri yükleme
+## Backup and restore
 
-- Otomatik yedek, en yeni yedek `DATABASE_BACKUP_DAYS` günden eskiyse alınır; saatte bir kontrol edilir. Yeniden başlatma yedek üretmez. Yalnızca son `DATABASE_BACKUP_KEEP` otomatik yedek tutulur. Yedek hatası loglanır, bot çalışmaya devam eder.
-- Şema yükseltmesi gerekiyorsa bot önce doğrulanmış `louka-pre-...sqlite` yedeği alır; yedek alınamazsa yükseltme yapılmaz.
-- Elle yedek: `npm run db:backup`. Yedekler `integrity_check` ile doğrulanır. Elle ad verilmiş dosyalar otomatik silinmez.
-- Geri yükleme bot durdurulmuşken ve yalnızca yeni bir dosyaya yapılır:
+- An automatic backup is taken when the latest one is at least `DATABASE_BACKUP_DAYS` days old; this is checked hourly. Restarts do not create backups. Only the last `DATABASE_BACKUP_KEEP` automatic backups are kept. A failed backup is logged and the bot keeps running.
+- If a schema upgrade is needed, the bot first takes a verified `louka-pre-...sqlite` backup; if that fails, no upgrade happens.
+- Manual backup: `npm run db:backup`. Backups are verified with `integrity_check`. Manually named files are never deleted automatically.
+- Restore only while the bot is stopped, and only to a new file:
 
 ```sh
-npm run db:restore -- backups/louka-ORNEK.sqlite data/geri-yuklenen.sqlite
+npm run db:restore -- backups/louka-EXAMPLE.sqlite data/restored.sqlite
 ```
 
-Ardından `DATABASE_PATH` yeni dosyaya yönlendirilir. Var olan bir veritabanının veya WAL dosyasının üzerine kopyalanmaz. Aynı diskteki yedek disk arızasına karşı koruma değildir.
+Then point `DATABASE_PATH` to the new file. Restore never overwrites an existing database or WAL file. Backups on the same disk do not protect against disk failure; download the `backups/` folder now and then.
 
-## Yerel çalıştırma
+## Running locally
 
 ```sh
 npm run dev
 ```
 
-Kaynaktan, değişiklikleri izleyerek çalıştırır. Discord'a doğrudan erişilemeyen ağlarda bot ancak VPN veya benzeri bir bağlantı açıkken bağlanır; bağlantı yoksa açılış `UND_ERR_CONNECT_TIMEOUT` ile durur.
+Runs from source and restarts on changes. On networks that cannot reach Discord directly, the bot only connects while a VPN or similar is active; otherwise startup stops with `UND_ERR_CONNECT_TIMEOUT`. See [troubleshooting](troubleshooting.md) for other startup errors.

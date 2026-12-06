@@ -1,29 +1,31 @@
-# Kararlar
+# Decisions
 
-## Ürün
+## Product
 
-- **Eğlence botu.** Sayı sayma, kelime türetme, profil kartı ve ship varsayılan olarak açık; avatar, banner ve ping varsayılan kapalı. Bot ücretsiz bir hosting'de yayımlanacak.
-- **Moderasyon, kayıt ve ses kodda kalır, varsayılan kapalıdır.** Ücretsiz hosting'de token sızarsa moderasyon izinleriyle verilebilecek zarar büyüktür; kesintiler moderasyon ve kayıt için kabul edilemez, oyunlar için önemsizdir. Silmek yerine anahtarla kapatmak emeği korur. Aynı kod güvenilir bir ortamda ayrı bir moderasyon botu olarak açılabilir.
-- **Kapsam dışı:** yapay zekâ sohbeti; XP, seviye, sıralama ve başarımlar; yeni oyunlar; Windows otomatik başlangıcı; web arayüzü. Web arayüzü tek sunuculu ve az ayarlı bir bot için giriş sistemi ve dışa açık sunucu gerektirir, Discord içi komutlara yeni yetenek eklemez.
-- **Kelime oyunu olduğu gibi kalır.** Yaklaşık 5 bin kelimeden sonra `ı` ile biten kelimelerin fazlalığı nedeniyle zincir tıkanabilir; bilinçli olarak değiştirilmedi.
-- Yönetim komutları `/özellik işlem` düzenindedir, kökler tiresizdir. Disable/disabled komutları ve tek seferlik join eklenmez.
-- Sıfırlama 30 saniyelik, sahibine özel butonlu onaydır. Oyun sıfırlaması kanal ayarını ve kişisel toplamları silmez.
-- Oyunlar ✅/❌ ve hatada 5 saniyelik kısa yanıt kullanır; hatalı mesajın kendisi 10 saniye sonra silinir (Mesajları Yönet izni gerekir); oyun kanalındaki oyun dışı mesajlar (başka bot, görsel vb.) uyarıyla birlikte 5 saniye sonra silinir; DM ve etiket yoktur.
+- **A fun bot.** Counting, word chain, the profile card and ship are on by default; avatar, banner and ping are off. It was built to run on free Discord bot hosting.
+- **Moderation, logging and voice stay in the code but are off by default.** On free hosting a leaked token with moderation permissions can do serious damage, and outages are unacceptable for moderation and logging but harmless for games. Switching them off instead of deleting them keeps the work; the same code can run as a separate moderation bot in a trusted environment.
+- **Out of scope:** AI chat; XP, levels, leaderboards and achievements; new games; Windows autostart; a web interface. A web interface would need a login system and a public server for a single-guild bot with few settings, and adds nothing the in-Discord commands cannot do.
+- **The word chain stays as it is.** After roughly 5,000 words the chain can get stuck because many words end in `ı`; this was deliberately left unchanged.
+- Management commands follow the `/feature action` pattern and command roots contain no hyphens. Disable/disabled commands and a one-off join command are not added.
+- Resets use a 30-second, owner-only button confirmation. A game reset keeps the channel setting and personal totals.
+- Games use ✅/❌ and a short 5-second reply on errors; the wrong message itself is deleted after 10 seconds (needs Manage Messages); off-topic messages in a game channel (other bots, images, etc.) are deleted with a warning after 5 seconds; no DMs and no mentions.
+- The bot's language is Turkish; documentation is in English.
 
-## Yapılandırma ve işletim
+## Configuration and operations
 
-- **Komut başına anahtar.** `FEATURE_<KOMUT>=on/off`. Bütün komutları kapalı modül oluşturulmaz, intent ve olay eklemez. Kısmen açık modülde yalnızca kapalı komut kaydedilmez. Kayıt grupları ayrıca Discord'da `/logs category` ile çalışma anında yönetilir.
-- **Açılışta komut eşitleme** (`COMMAND_SYNC=on`). Hosting panelinde ayar değiştirip yeniden başlatmak yeterli olsun diye. Elle yayın aracı kalır.
-- **Kök başlatıcı** (`index.js`). Bazı hostlar yalnızca `node index.js` çalıştırır ve ayrı derleme adımı sunmaz. Tam `tsc` derlemesi yaklaşık 220 MB bellek kullandığı için açılışta tip kontrolsüz çeviri yapılır; bu yüzden `typescript` normal bağımlılıktır. Tip kontrolü `npm run check`'tedir.
-- **Seyrek yedek.** Yeniden başlatma yedek almaz; en yeni yedek 7 günden eskiyse yedek alınır, son 4 yedek tutulur. Şema yükseltmesinden önceki doğrulanmış yedek kalır.
-- **Tek başlangıç şeması.** İlk yayından önce veritabanı sıfırlandığı için geliştirme sırasındaki migration'lar tek bir sürüm 1'de birleştirildi; bundan sonra migration'lar yalnızca sona eklenir.
-- Ses kütüphanesi özellik kapalıyken de yüklenir: maliyeti yaklaşık 2,7 MB, tembel yüklemenin karmaşıklığına değmez.
+- **One switch per command.** `FEATURE_<COMMAND>=on/off`. A module whose commands are all off is not created and adds no intents or events. In a partially enabled module only the switched-off commands are not registered. Log groups are managed separately at runtime with `/logs category`.
+- **Command sync on startup** (`COMMAND_SYNC=on`), so that changing a setting in the hosting panel and restarting is enough. The manual deploy script remains.
+- **Root launcher** (`index.js`). Some hosts only run `node index.js` and offer no build step. A full `tsc` build uses about 220 MB of memory, so startup does a type-check-free transpile instead; that is why `typescript` is a regular dependency. Type checking lives in `npm run check`.
+- **Infrequent backups.** Restarts take no backup; a backup is taken when the latest is older than 7 days, and the last 4 are kept. The verified backup before a schema upgrade is kept separately.
+- **Single initial schema.** The database was reset before the first release, so development migrations were squashed into version 1; from now on migrations are only appended.
+- The voice library is loaded even when the feature is off: it costs about 2.7 MB, not worth the complexity of lazy loading.
+- Profile and ship each have their own background image, so either card can be restyled without affecting the other.
 
-## Teknik tercihler
+## Technical choices
 
-- Modüler monolit: açık bağımlılık aktarımı, statik modül listesi, tek sunucu filtresi. Sharding, Redis, mikroservis yok.
-- SQLite WAL/FULL ve atomik oyun yazıları. Oyunlar son değerlendirilen mesaj kimliğini saklar; geciken olaylar yeni hamle olmaz.
-- Görsel üretimi, okuma ve geri bildirim işleri sınırlı kuyruklardadır; taşmada geri bildirim atlanır, oyun durumu değişmez.
-- Kayıt kartları tek kanalda; uzun metin `kayit.txt` olarak eklenir. Silme kartı içerik ve silen yetkiliyi denetim kaydı sayaçlarıyla birleştirir; tahmin yapılmaz.
-- Cezalar numaralı vaka açar; uyarı kaldırma geçmişi silmez; otomatik ceza her uyarıyı bir kez sayar ve daha uzun susturmayı kısaltmaz. Spam ve küfür filtresi için Discord AutoMod kullanılır.
-- İkinci kopya aynı makinede OS kilidiyle engellenir. `info` stdout'a, `warn`/`error` stderr'e; dakikalık sağlık kaydı.
+- Modular monolith: explicit dependency passing, a static module list, a single guild filter. No sharding, Redis or microservices.
+- SQLite WAL/FULL and atomic game writes. Games store the last evaluated message id; late events never become new moves.
+- Image rendering, reads and feedback run in bounded queues; on overflow feedback is skipped and game state is unaffected.
+- Log cards go to a single channel; long text is attached as `kayit.txt`. A deletion card combines the content with the deleting moderator using audit-log counters; nothing is guessed.
+- Punishments open numbered cases; removing a warning does not erase history; an automatic punishment counts each warning once and never shortens a longer timeout. Spam and profanity filtering is left to Discord AutoMod.
+- A second copy on the same machine is blocked by an OS lock. `info` goes to stdout, `warn`/`error` to stderr; a health entry every minute.
