@@ -18,14 +18,15 @@ import { LoggingSettings } from './logging/settings.js';
  * Explicit imports preserve type checking and deterministic dependency wiring. Each module lists the commands
  * it registers; a module with all of its commands switched off is not created, so it adds no intents or events.
  */
-export function createModules(database: SqliteStore, features: ReadonlySet<Feature> = new Set(FEATURES)): readonly BotModule[] {
+export function createModules(database: SqliteStore, features: ReadonlySet<Feature> = new Set(FEATURES),
+  shipPairs: ReadonlySet<string> = new Set()): readonly BotModule[] {
   const audit = new AuditLogService(new LoggingSettings(database));
   const modules: Array<[readonly Feature[], () => BotModule]> = [
     [['counting'], () => createCountingModule(database)],
     [['wordchain'], () => createWordChainModule(database)],
     [['clear', 'channel'], () => createModerationModule(audit, database)],
     [['avatar', 'banner'], () => createProfileImagesModule()],
-    [['ship'], () => createShipModule()],
+    [['ship'], () => createShipModule(shipPairs)],
     [['jumpvoice'], () => createVoiceIdleModule(database)],
     [['ping'], () => createUtilityModule()],
     [['profile'], () => createProfileModule(database)],

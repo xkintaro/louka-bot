@@ -4,8 +4,14 @@ import { AttachmentBuilder, PermissionFlagsBits, SlashCommandBuilder } from 'dis
 import type { BotModule } from '../../core/contracts.js';
 import { renderShip } from './render.js';
 import { avatar, cardWork, warmCards } from '../card-assets.js';
+import { shipPair } from '../../config.js';
 
-export function createShipModule(): BotModule {
+/** Configured pairs always get 100; everyone else gets a fresh random score. */
+export function shipScore(first: string, second: string, perfectPairs: ReadonlySet<string>, random = () => randomInt(101)): number {
+  return perfectPairs.has(shipPair(first, second)) ? 100 : random();
+}
+
+export function createShipModule(perfectPairs: ReadonlySet<string> = new Set()): BotModule {
   return {
     id: 'ship',
     async start() { await warmCards('ship'); },
@@ -31,7 +37,7 @@ export function createShipModule(): BotModule {
             // Hold the admission slot until both requests settle, even if one fails early.
             const avatars = results.map(result => { if (result.status === 'rejected') throw result.reason; return result.value; });
             context.signal.throwIfAborted();
-            const score = randomInt(101);
+            const score = shipScore(interaction.user.id, target.id, perfectPairs);
             const image = await renderShip(
               { name: interaction.user.globalName ?? interaction.user.username, avatar: avatars[0]! },
               { name: target.globalName ?? target.username, avatar: avatars[1]! },

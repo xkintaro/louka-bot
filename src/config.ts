@@ -9,7 +9,25 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     throw new Error(messages.errors.config.shutdownTimeoutInvalid);
   }
   const commandSync = readSwitch(env, 'COMMAND_SYNC', true);
-  return Object.freeze({ token, guildId, shutdownTimeoutMs, commandSync, features: readFeatures(env), storage: readStorageConfig(env) });
+  return Object.freeze({ token, guildId, shutdownTimeoutMs, commandSync, features: readFeatures(env), storage: readStorageConfig(env),
+    shipPairs: readShipPairs(env) });
+}
+
+/** Order-independent key for two users. */
+export const shipPair = (first: string, second: string) => first < second ? `${first}:${second}` : `${second}:${first}`;
+
+/** Pairs whose /ship result is always 100: comma-separated `id:id` entries. */
+export function readShipPairs(env: NodeJS.ProcessEnv = process.env): ReadonlySet<string> {
+  const pairs = new Set<string>();
+  for (const entry of (env.SHIP_PERFECT_PAIRS ?? '').split(',')) {
+    if (!entry.trim()) continue;
+    const ids = entry.split(':').map(id => id.trim());
+    if (ids.length !== 2 || !ids.every(id => /^\d{17,20}$/.test(id)) || ids[0] === ids[1]) {
+      throw new Error(messages.errors.config.shipPairsInvalid);
+    }
+    pairs.add(shipPair(ids[0]!, ids[1]!));
+  }
+  return pairs;
 }
 
 /** One switch per slash command. A module runs only while at least one of its commands is on. */

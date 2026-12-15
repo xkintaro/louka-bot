@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { Client, PermissionFlagsBits, type ChatInputCommandInteraction } from 'discord.js';
-import { createShipModule } from '../src/modules/ship/index.js';
+import { createShipModule, shipScore } from '../src/modules/ship/index.js';
+import { readShipPairs } from '../src/config.js';
 import { renderShip } from '../src/modules/ship/render.js';
 import { Registry } from '../src/core/registry.js';
 import { createRouter } from '../src/core/router.js';
@@ -88,4 +89,18 @@ test('ship downloads one avatar for a self-pair while still rendering both posit
   t.mock.method(globalThis, 'fetch', async () => { ++requests; return new Response(new Uint8Array(avatar('#345678'))); });
   await f.registry.commands.get('ship')!.execute(f.interaction, f.context);
   assert.equal(requests, 1); assert.equal(f.replies.length, 1);
+});
+
+test('configured pairs always score 100 in either order; others stay random', () => {
+  const a = '111111111111111111', b = '2222222222222222222', c = '333333333333333333';
+  const pairs = readShipPairs({ SHIP_PERFECT_PAIRS: ` ${a}:${b} ` });
+  assert.equal(shipScore(a, b, pairs, () => 7), 100);
+  assert.equal(shipScore(b, a, pairs, () => 7), 100);
+  assert.equal(shipScore(a, c, pairs, () => 7), 7);
+  assert.equal(shipScore(a, a, pairs, () => 7), 7);
+  assert.equal(readShipPairs({}).size, 0);
+  assert.equal(readShipPairs({ SHIP_PERFECT_PAIRS: `${a}:${b},${a}:${c}` }).size, 2);
+  for (const value of [a, `${a}:${a}`, `${a}:x`, `${a}:${b}:${c}`, `${a}:12`]) {
+    assert.throws(() => readShipPairs({ SHIP_PERFECT_PAIRS: value }), /SHIP_PERFECT_PAIRS/);
+  }
 });

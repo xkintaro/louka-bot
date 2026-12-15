@@ -21,6 +21,7 @@ All settings are environment variables. Locally, copy `.env.example` to `.env`; 
 | `DATABASE_BACKUP_DIR` | `backups` | Automatic backup folder. |
 | `DATABASE_BACKUP_DAYS` | `7` | A new backup is taken when the latest is at least this many days old (0–365); `0` disables automatic backups. |
 | `DATABASE_BACKUP_KEEP` | `4` | Number of automatic backups kept (0–1000); `0` deletes none. |
+| `SHIP_PERFECT_PAIRS` | — | User pairs whose `/ship` result is always 100%: comma-separated `id:id` entries, in any order. |
 | `SHUTDOWN_TIMEOUT_MS` | `10000` | Longest wait for open work on shutdown (1000–60000). |
 
 An invalid value stops startup and names the variable. If all commands of a feature are off, its module is not loaded, so its intents and event listeners are not used either. Changes take effect after a restart; with `COMMAND_SYNC=on`, switched-off commands also disappear from the server.

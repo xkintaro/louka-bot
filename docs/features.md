@@ -51,7 +51,7 @@ Posts a public 1000×500 PNG card for you or the selected user: account avatar, 
 
 ### Ship — `/ship user`
 
-Generates a fresh random percentage from 0 to 100 for you and the selected user and posts it as a 900×450 PNG. The message mentions both users; the percentage appears only in the image. Results are not stored. Needs Attach Files.
+Generates a fresh random percentage from 0 to 100 for you and the selected user and posts it as a 900×450 PNG. Pairs listed in `SHIP_PERFECT_PAIRS` always get 100. The message mentions both users; the percentage appears only in the image. Results are not stored. Needs Attach Files.
 
 The profile and ship cards use separate background images: `assets/profile/profile-bg.jpg` and `assets/ship/ship-bg.jpg`.
 

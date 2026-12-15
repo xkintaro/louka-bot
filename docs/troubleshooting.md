@@ -9,6 +9,7 @@ Log messages and bot replies are in Turkish; the quoted text below is what you w
 | `DISCORD_TOKEN gerekli. .env dosyasını kontrol edin.` | The token is missing. Set `DISCORD_TOKEN` in `.env` or in the hosting panel. |
 | `DISCORD_GUILD_ID geçersiz veya eksik.` | The server id is missing or not a 17–20 digit number. Copy it with Developer Mode on. |
 | `<NAME> on veya off olmalı.` | A `FEATURE_*` or `COMMAND_SYNC` value is not `on`/`off`, `true`/`false` or `1`/`0`. |
+| `SHIP_PERFECT_PAIRS biçimi geçersiz.` | Each entry must be two different 17–20 digit user ids joined by `:`, entries separated by commas. |
 | `... arasında olmalı.` | `SHUTDOWN_TIMEOUT_MS`, `DATABASE_BACKUP_DAYS` or `DATABASE_BACKUP_KEEP` is out of range ([configuration](hosting.md#configuration)). |
 | `Bu sunucu için başka bir bot süreci çalışıyor veya süreç kilidi alınamıyor.` | Another copy for the same server is already running on this machine. Stop it first. |
 | Gateway closes with code 4014 (disallowed intents) | Enable **Message Content Intent** in the Developer Portal, and **Server Members Intent** if `FEATURE_LOGS=on`. |

@@ -418,6 +418,7 @@ export const messages = {
       backupKeepInvalid: 'DATABASE_BACKUP_KEEP 0–1000 arasında olmalı.',
       applicationInvalid: 'DISCORD_APPLICATION_ID geçersiz.',
       switchInvalid: (name: string) => `${name} on veya off olmalı.`,
+      shipPairsInvalid: 'SHIP_PERFECT_PAIRS biçimi geçersiz.',
     },
     invalidModule: (id: string) => `Geçersiz modül: ${id}`,
     duplicateModule: (id: string) => `Tekrarlanan modül: ${id}`,
