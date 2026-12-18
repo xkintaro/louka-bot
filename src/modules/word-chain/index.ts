@@ -1,18 +1,19 @@
 import { messages } from '../../messages.js';
-import { ChannelType, Events, GatewayIntentBits, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { ChannelType, Events, GatewayIntentBits, SlashCommandBuilder } from 'discord.js';
 import { UserError, type BotModule } from '../../core/contracts.js';
 import type { SqliteStore } from '../../storage/database.js';
 import { WordChainService, nextLetter } from './service.js';
 import { loadDictionary } from './dictionary.js';
 import { GameReplies, isOffTopic } from '../game-replies.js';
 import { ResetConfirmations } from '../reset-confirmations.js';
-import { gamePermissions, replyCommitted, textChannel } from '../command-helpers.js';
+import { adminAccess, gamePermissions, replyCommitted, textChannel } from '../command-helpers.js';
 
 /** `textReplies` off: wrong and off-topic messages get only reactions and cleanup, no text (WORDCHAIN_REPLIES). */
-export function createWordChainModule(database: SqliteStore, textReplies = true): BotModule {
+export function createWordChainModule(database: SqliteStore, textReplies = true, admins: ReadonlySet<string> = new Set()): BotModule {
   const game = new WordChainService(database);
   const replies = new GameReplies();
-  const resets = new ResetConfirmations('wordchain');
+  const access = adminAccess(admins);
+  const resets = new ResetConfirmations('wordchain', access.allowed);
   let operation = 0;
   let settingsRevision = 0;
   return {
@@ -25,13 +26,13 @@ export function createWordChainModule(database: SqliteStore, textReplies = true)
       resets.register(registrar);
       registrar.command({
         data: new SlashCommandBuilder().setName('wordchain').setDescription(messages.wordChain.description)
-          .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+          .setDefaultMemberPermissions(access.defaultMemberPermissions)
           .addSubcommand((sub) => sub.setName('setup').setDescription(messages.games.setupDescription)
             .addChannelOption((option) => option.setName('channel').setDescription(messages.wordChain.channelOption)
               .addChannelTypes(ChannelType.GuildText).setRequired(true)))
           .addSubcommand((sub) => sub.setName('status').setDescription(messages.games.statusDescription))
           .addSubcommand((sub) => sub.setName('reset').setDescription(messages.wordChain.resetDescription)),
-        userPermissions: PermissionFlagsBits.ManageGuild,
+        ...access.command,
         defer: 'ephemeral',
         async execute(interaction, context) {
           const action = interaction.options.getSubcommand();

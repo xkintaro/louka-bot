@@ -134,6 +134,7 @@ The bot speaks Turkish. Replies, command descriptions and image labels are all T
    | `DATABASE_BACKUP_DIR` | `backups` | Automatic backup folder |
    | `DATABASE_BACKUP_DAYS` | `7` | Age in days after which a new backup is taken, `0` turns automatic backups off |
    | `DATABASE_BACKUP_KEEP` | `4` | Number of automatic backups kept, `0` deletes none |
+   | `BOT_ADMINS` | — | Comma-separated user ids allowed to use `/counting` and `/wordchain`, empty means Manage Server |
    | `WORDCHAIN_REPLIES` | `on` | Word chain error and warning replies, `off` leaves only ✅/❌ reactions |
    | `SHIP_PERFECT_PAIRS` | — | User pairs whose `/ship` result is always 100%, as comma-separated `id:id` entries |
    | `SHUTDOWN_TIMEOUT_MS` | `10000` | Longest wait for open work on shutdown |

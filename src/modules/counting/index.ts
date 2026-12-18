@@ -1,16 +1,17 @@
 import { messages } from '../../messages.js';
-import { ChannelType, Events, GatewayIntentBits, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { ChannelType, Events, GatewayIntentBits, SlashCommandBuilder } from 'discord.js';
 import { UserError, type BotModule } from '../../core/contracts.js';
 import type { SqliteStore } from '../../storage/database.js';
 import { CountingService } from './service.js';
 import { GameReplies, isOffTopic } from '../game-replies.js';
 import { ResetConfirmations } from '../reset-confirmations.js';
-import { gamePermissions, replyCommitted, textChannel } from '../command-helpers.js';
+import { adminAccess, gamePermissions, replyCommitted, textChannel } from '../command-helpers.js';
 
-export function createCountingModule(database: SqliteStore): BotModule {
+export function createCountingModule(database: SqliteStore, admins: ReadonlySet<string> = new Set()): BotModule {
   const game = new CountingService(database);
   const replies = new GameReplies();
-  const resets = new ResetConfirmations('counting');
+  const access = adminAccess(admins);
+  const resets = new ResetConfirmations('counting', access.allowed);
   let operation = 0;
   let settingsRevision = 0;
   return {
@@ -22,13 +23,13 @@ export function createCountingModule(database: SqliteStore): BotModule {
       resets.register(registrar);
       registrar.command({
         data: new SlashCommandBuilder().setName('counting').setDescription(messages.counting.description)
-          .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+          .setDefaultMemberPermissions(access.defaultMemberPermissions)
           .addSubcommand((sub) => sub.setName('setup').setDescription(messages.games.setupDescription)
             .addChannelOption((option) => option.setName('channel').setDescription(messages.counting.channelOption)
               .addChannelTypes(ChannelType.GuildText).setRequired(true)))
           .addSubcommand((sub) => sub.setName('status').setDescription(messages.games.statusDescription))
           .addSubcommand((sub) => sub.setName('reset').setDescription(messages.counting.resetDescription)),
-        userPermissions: PermissionFlagsBits.ManageGuild,
+        ...access.command,
         defer: 'ephemeral',
         async execute(interaction, context) {
           const action = interaction.options.getSubcommand();

@@ -134,6 +134,7 @@ Bot Türkçe konuşur. Yanıtlar, komut açıklamaları ve görsel etiketleri T�
    | `DATABASE_BACKUP_DIR` | `backups` | Otomatik yedek klasörü |
    | `DATABASE_BACKUP_DAYS` | `7` | Yeni yedek alınması için geçmesi gereken gün sayısı, `0` otomatik yedeği kapatır |
    | `DATABASE_BACKUP_KEEP` | `4` | Saklanan otomatik yedek sayısı, `0` hiçbirini silmez |
+   | `BOT_ADMINS` | — | `/counting` ve `/wordchain` kullanabilecek kullanıcı kimlikleri, virgülle ayrılır; boşsa Sunucuyu Yönet yetkisi geçerlidir |
    | `WORDCHAIN_REPLIES` | `on` | Kelime türetmede hata ve uyarı yanıtları, `off` yalnızca ✅/❌ tepkisini bırakır |
    | `SHIP_PERFECT_PAIRS` | — | `/ship` sonucu her zaman %100 olan kullanıcı çiftleri, virgülle ayrılmış `kimlik:kimlik` girdileri |
    | `SHUTDOWN_TIMEOUT_MS` | `10000` | Kapanışta açık işler için en uzun bekleme |

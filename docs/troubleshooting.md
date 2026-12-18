@@ -9,6 +9,7 @@ Log messages and bot replies are in Turkish; the quoted text below is what you w
 | `DISCORD_TOKEN gerekli. .env dosyasını kontrol edin.` | The token is missing. Set `DISCORD_TOKEN` in `.env` or in the hosting panel. |
 | `DISCORD_GUILD_ID geçersiz veya eksik.` | The server id is missing or not a 17–20 digit number. Copy it with Developer Mode on. |
 | `<NAME> on veya off olmalı.` | A `FEATURE_*`, `COMMAND_SYNC` or `WORDCHAIN_REPLIES` value is not `on`/`off`, `true`/`false` or `1`/`0`. |
+| `BOT_ADMINS biçimi geçersiz.` | Every entry must be a 17–20 digit user id, separated by commas. |
 | `SHIP_PERFECT_PAIRS biçimi geçersiz.` | Each entry must be two different 17–20 digit user ids joined by `:`, entries separated by commas. |
 | `... arasında olmalı.` | `SHUTDOWN_TIMEOUT_MS`, `DATABASE_BACKUP_DAYS` or `DATABASE_BACKUP_KEEP` is out of range ([configuration](hosting.md#configuration)). |
 | `Bu sunucu için başka bir bot süreci çalışıyor veya süreç kilidi alınamıyor.` | Another copy for the same server is already running on this machine. Stop it first. |
@@ -25,7 +26,7 @@ Log messages and bot replies are in Turkish; the quoted text below is what you w
 | `Komutlar eşitlenemedi.` with `Missing Access` (50001) | The bot is not in the server set by `DISCORD_GUILD_ID`, or was invited without the `applications.commands` scope. Invite it again with both scopes. |
 | Commands do not appear or are outdated | With `COMMAND_SYNC=off`, run `npm run commands:deploy`. Otherwise restart the bot and reload the Discord client (Ctrl+R). |
 | A switched-off command is still listed | Restart with `COMMAND_SYNC=on`; the list is replaced on startup. |
-| `Bu işlem için yetkin yok.` | The user lacks the permission listed in [features](features.md). |
+| `Bu işlem için yetkin yok.` | The user lacks the permission listed in [features](features.md), or `BOT_ADMINS` is set and the user is not on it. |
 | `Bu kanalda yetkim yetersiz.` | The bot lacks a channel permission. For game setup: View Channel, Send Messages, Read Message History, Add Reactions and Manage Messages. |
 
 ## Games

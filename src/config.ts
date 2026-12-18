@@ -18,10 +18,19 @@ export interface ModuleOptions {
   readonly shipPairs: ReadonlySet<string>;
   /** Whether word chain sends error and warning replies; reactions are always sent. */
   readonly wordChainReplies: boolean;
+  /** Bot administrators for admin-only commands (now /counting and /wordchain); empty means Manage Server decides. */
+  readonly botAdmins: ReadonlySet<string>;
 }
 
 export function readModuleOptions(env: NodeJS.ProcessEnv = process.env): ModuleOptions {
-  return { shipPairs: readShipPairs(env), wordChainReplies: readSwitch(env, 'WORDCHAIN_REPLIES', true) };
+  return { shipPairs: readShipPairs(env), wordChainReplies: readSwitch(env, 'WORDCHAIN_REPLIES', true), botAdmins: readBotAdmins(env) };
+}
+
+/** Comma-separated user ids. */
+export function readBotAdmins(env: NodeJS.ProcessEnv = process.env): ReadonlySet<string> {
+  const ids = (env.BOT_ADMINS ?? '').split(',').map(id => id.trim()).filter(Boolean);
+  if (!ids.every(id => /^\d{17,20}$/.test(id))) throw new Error(messages.errors.config.botAdminsInvalid);
+  return new Set(ids);
 }
 
 /** Order-independent key for two users. */

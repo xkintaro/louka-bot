@@ -12,6 +12,7 @@ import { Registry } from '../src/core/registry.js';
 import { TaskGroup } from '../src/core/tasks.js';
 import { createLogger } from '../src/core/logger.js';
 import { bindResetButtons } from './reset-helpers.js';
+import { readBotAdmins } from '../src/config.js';
 
 const a = '111111111111111111', b = '222222222222222222';
 function setup(t: TestContext) {
@@ -187,4 +188,32 @@ test('message adapter ignores bots, webhooks, system messages and unrelated chan
   await tasks.drain(); assert.equal(reactions, 0);
   client.emit(Events.MessageCreate, { ...message, react: async () => { throw new Error('Missing Permissions'); } } as unknown as ClientEvents[Events.MessageCreate][0]);
   await tasks.drain(); assert.equal(game.state().last_number, '1');
+});
+
+test('BOT_ADMINS replaces Manage Server for game commands and their reset confirmation', async (t) => {
+  const { game, play, store } = setup(t);
+  play('1');
+  const admins = readBotAdmins({ BOT_ADMINS: ` ${a} , 333333333333333333 ` });
+  assert.deepEqual([...admins], [a, '333333333333333333']);
+  assert.equal(readBotAdmins({}).size, 0);
+  assert.throws(() => readBotAdmins({ BOT_ADMINS: `${a},abc` }), /BOT_ADMINS/);
+  const registry = new Registry(); const module = createCountingModule(store, admins); module.register(registry);
+  const command = registry.commands.get('counting')!;
+  assert.equal(command.data.toJSON().default_member_permissions, null);
+  assert.equal(command.userPermissions, undefined);
+  const context = { client: new Client({ intents: [] }), logger: createLogger([], { log() {} }), guildId: 'guild', signal: new AbortController().signal };
+  const asUser = (id: string) => ({ user: { id }, memberPermissions: { has: () => true } }) as unknown as ChatInputCommandInteraction;
+  for (const policy of command.policies!) assert.throws(() => policy(asUser(b), context), /yetkin yok/);
+  for (const policy of command.policies!) policy(asUser(a), context);
+  const replies: unknown[] = [];
+  const buttons = bindResetButtons(registry, context, replies, a);
+  t.after(async () => { buttons.detach(); await module.stop!(); });
+  const interaction = { id: '150', guildId: 'guild', user: { id: a }, options: { getSubcommand: () => 'reset' },
+    editReply: async (data: unknown) => { replies.push(data); } } as unknown as ChatInputCommandInteraction;
+  await command.execute(interaction, context);
+  await buttons.click('confirm', { memberPermissions: { has: () => false } });
+  assert.equal((replies.at(-1) as { content: string }).content, 'İlerleme silindi.');
+  assert.equal(game.state().last_number, '0');
+  const defaults = new Registry(); createCountingModule(store).register(defaults);
+  assert.equal(defaults.commands.get('counting')!.data.toJSON().default_member_permissions, '32');
 });

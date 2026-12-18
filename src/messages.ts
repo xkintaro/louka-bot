@@ -419,6 +419,7 @@ export const messages = {
       applicationInvalid: 'DISCORD_APPLICATION_ID geçersiz.',
       switchInvalid: (name: string) => `${name} on veya off olmalı.`,
       shipPairsInvalid: 'SHIP_PERFECT_PAIRS biçimi geçersiz.',
+      botAdminsInvalid: 'BOT_ADMINS biçimi geçersiz.',
     },
     invalidModule: (id: string) => `Geçersiz modül: ${id}`,
     duplicateModule: (id: string) => `Tekrarlanan modül: ${id}`,

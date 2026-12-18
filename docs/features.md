@@ -14,7 +14,7 @@ Each command is switched on or off by its own `FEATURE_<COMMAND>` variable ([con
 | `status` | Channel, last number and next number. |
 | `reset` | Deletes the streak, the last player and the move history. The channel setting and personal totals stay. |
 
-Requires Manage Server. Setup checks that the bot has View Channel, Send Messages, Read Message History, Add Reactions and Manage Messages in the channel.
+Requires Manage Server, or, when `BOT_ADMINS` is set ([configuration](hosting.md#configuration)), being on that list: then only the listed users can use `/counting` and `/wordchain` (including the reset confirmation), whatever their Discord permissions. With the list set the commands are no longer hidden from other members in Discord; restrict their visibility under Server Settings → Integrations if needed. Setup checks that the bot has View Channel, Send Messages, Read Message History, Add Reactions and Manage Messages in the channel.
 
 Rules:
 - The first number is 1; only the next positive integer is accepted. `01`, `1.0`, formulas and numbers with extra text are rejected. Up to 100 digits (BigInt).

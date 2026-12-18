@@ -19,11 +19,11 @@ import { LoggingSettings } from './logging/settings.js';
  * it registers; a module with all of its commands switched off is not created, so it adds no intents or events.
  */
 export function createModules(database: SqliteStore, features: ReadonlySet<Feature> = new Set(FEATURES),
-  options: ModuleOptions = { shipPairs: new Set(), wordChainReplies: true }): readonly BotModule[] {
+  options: ModuleOptions = { shipPairs: new Set(), wordChainReplies: true, botAdmins: new Set() }): readonly BotModule[] {
   const audit = new AuditLogService(new LoggingSettings(database));
   const modules: Array<[readonly Feature[], () => BotModule]> = [
-    [['counting'], () => createCountingModule(database)],
-    [['wordchain'], () => createWordChainModule(database, options.wordChainReplies)],
+    [['counting'], () => createCountingModule(database, options.botAdmins)],
+    [['wordchain'], () => createWordChainModule(database, options.wordChainReplies, options.botAdmins)],
     [['clear', 'channel'], () => createModerationModule(audit, database)],
     [['avatar', 'banner'], () => createProfileImagesModule()],
     [['ship'], () => createShipModule(options.shipPairs)],

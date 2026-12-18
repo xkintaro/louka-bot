@@ -24,7 +24,8 @@ export class ResetConfirmations {
   private closed = false;
   private revision = 0;
   private registrar?: Registrar;
-  constructor(private readonly namespace: string) {}
+  constructor(private readonly namespace: string,
+    private readonly authorized: (button: ButtonInteraction) => boolean = button => !!button.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {}
 
   register(registrar: Registrar): void {
     this.registrar = registrar;
@@ -53,7 +54,7 @@ export class ResetConfirmations {
       let content: string = messages.common.canceled;
       let outcome: ResetExecution['outcome'] = 'canceled';
       if (choice === 'confirm') {
-        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) { content = messages.common.permissionDenied; outcome = 'rejected'; }
+        if (!this.authorized(interaction)) { content = messages.common.permissionDenied; outcome = 'rejected'; }
         else if (context.signal.aborted || this.closed || revision !== this.revision
           || this.owners.get(session.interaction.user.id) !== session.ownerToken) { content = messages.common.canceled; outcome = 'superseded'; }
         else if (Date.now() >= session.expiresAt) { content = messages.common.expired; outcome = 'expired'; }
