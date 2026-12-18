@@ -101,6 +101,8 @@ export const migrations = [{ version: 1, sql: `
     everyone_deny TEXT NOT NULL,
     locked_at INTEGER NOT NULL
   ) STRICT;
+` }, { version: 2, sql: `
+  ALTER TABLE word_chain_game ADD COLUMN replies INTEGER NOT NULL DEFAULT 1 CHECK(replies IN (0, 1));
 ` }] as const;
 
 export function migrate(db: Database.Database): void {

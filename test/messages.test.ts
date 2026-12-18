@@ -83,8 +83,8 @@ test('application messages must come from the single catalog, including descript
 test('catalog formatters preserve missing values and meaningful numeric details', () => {
   assert.equal(messages.counting.status({ channelId: null, lastNumber: '0', nextNumber: '1' }),
     'Kanal: Yok\nSon sayı: **0**\nSıradaki sayı: **1**');
-  assert.equal(messages.wordChain.status({ channelId: null, lastWord: null, nextLetter: null, totalWords: 0 }),
-    'Kanal: Yok\nSon kelime: **Yok**\nSıradaki harf: **Yok**\nToplam kelime: **0**');
+  assert.equal(messages.wordChain.status({ channelId: null, lastWord: null, nextLetter: null, totalWords: 0, replies: true }),
+    'Kanal: Yok\nSon kelime: **Yok**\nSıradaki harf: **Yok**\nToplam kelime: **0**\nHata ve uyarı mesajları: **Açık**');
   assert.equal(messages.voice.status({ channelId: '123', actualChannelId: null, enabled: false, state: messages.voice.states.disconnected }),
     'Otomatik katılma: Kapalı\nKayıtlı kanal: <#123>\nBulunduğu kanal: Yok\nBağlantı: Bağlı değil');
   assert.equal(messages.moderation.result({ deleted: 0, pinned: 0, old: 0 }), '0 mesaj silindi.');

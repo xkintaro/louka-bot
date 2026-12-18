@@ -49,7 +49,7 @@ Bot Türkçe konuşur. Yanıtlar, komut açıklamaları ve görsel etiketleri T�
 ## <a id="features"></a> ✨ Özellikler
 
 - **Sayı sayma oyunu**: `/counting` bir kanalı sayı sayma oyununa çevirir. Doğru hamle ✅ alır, hatalı hamleye kısa bir yanıt verilir ve birkaç saniye sonra silinir.
-- **Kelime türetme oyunu**: `/wordchain` oyuncuların önceki kelimenin son harfiyle devam etmesini ister, kelimeleri 26.614 maddelik Türkçe bir sözlükle denetler.
+- **Kelime türetme oyunu**: `/wordchain` oyuncuların önceki kelimenin son harfiyle devam etmesini ister, kelimeleri 26.614 maddelik Türkçe bir sözlükle denetler. `/wordchain replies` ile hata ve uyarı yanıtları kapatılabilir; oyuncular yalnızca ✅/❌ görür.
 - **Profil kartı**: `/profile` avatarı, adı ve iki oyundaki toplam hamle sayısını içeren bir PNG kart gönderir.
 - **Ship**: `/ship` iki üye için rastgele bir uyum yüzdesini görsel olarak gönderir.
 - **Özellik anahtarları**: Her komutu kendi `FEATURE_` anahtarıyla açıp kapatın, bot yalnızca açık komutları kaydeder.

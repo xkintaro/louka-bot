@@ -29,7 +29,10 @@ export function createWordChainModule(database: SqliteStore): BotModule {
             .addChannelOption((option) => option.setName('channel').setDescription(messages.wordChain.channelOption)
               .addChannelTypes(ChannelType.GuildText).setRequired(true)))
           .addSubcommand((sub) => sub.setName('status').setDescription(messages.games.statusDescription))
-          .addSubcommand((sub) => sub.setName('reset').setDescription(messages.wordChain.resetDescription)),
+          .addSubcommand((sub) => sub.setName('reset').setDescription(messages.wordChain.resetDescription))
+          .addSubcommand((sub) => sub.setName('replies').setDescription(messages.wordChain.repliesDescription)
+            .addStringOption((option) => option.setName('state').setDescription(messages.common.stateOption).setRequired(true)
+              .addChoices({ name: messages.common.enabled, value: 'on' }, { name: messages.common.disabled, value: 'off' }))),
         userPermissions: PermissionFlagsBits.ManageGuild,
         defer: 'ephemeral',
         async execute(interaction, context) {
@@ -43,6 +46,10 @@ export function createWordChainModule(database: SqliteStore): BotModule {
             game.setChannel(channel.id);
             ++settingsRevision;
             await replyCommitted(interaction, context, messages.common.channelSelected(channel.id));
+          } else if (action === 'replies') {
+            const enabled = interaction.options.getString('state', true) === 'on';
+            game.setReplies(enabled);
+            await replyCommitted(interaction, context, messages.wordChain.repliesChanged(enabled));
           } else if (action === 'reset') {
             const revision = settingsRevision;
             await resets.ask(interaction, context, messages.wordChain.resetPrompt, (button) => {
@@ -54,21 +61,24 @@ export function createWordChainModule(database: SqliteStore): BotModule {
           } else {
             const state = game.state();
             await interaction.editReply(messages.wordChain.status({ channelId: state.channel_id,
-              lastWord: state.last_word, nextLetter: nextLetter(state.last_word), totalWords: game.totalWords() }));
+              lastWord: state.last_word, nextLetter: nextLetter(state.last_word), totalWords: game.totalWords(), replies: game.replies() }));
           }
         },
       });
       registrar.on(Events.MessageCreate, async (context, message) => {
         if (message.guildId !== context.guildId || message.system) return;
         if (isOffTopic(message, context.client.user?.id)) {
-          if (game.state().channel_id === message.channelId) await replies.stray(message, context.signal, context.logger);
+          if (game.state().channel_id !== message.channelId) return;
+          // With replies off, off-topic messages are still removed, only without the warning.
+          if (game.replies()) await replies.stray(message, context.signal, context.logger);
+          else replies.discard(message, context.logger, 5_000);
           return;
         }
         if (message.author.bot || message.webhookId) return;
         const result = game.play({ channelId: message.channelId, userId: message.author.id, messageId: message.id, content: message.content });
         if (result.kind === 'ignored') return;
         // Capture the expected letter before awaiting Discord; later moves may change it.
-        const content = result.kind === 'rejected' ? {
+        const content = result.kind === 'rejected' && game.replies() ? {
           turn: messages.games.waitTurn,
           format: messages.wordChain.invalidFormat,
           dictionary: messages.wordChain.notInDictionary,

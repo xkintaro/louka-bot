@@ -49,7 +49,7 @@ The bot speaks Turkish. Replies, command descriptions and image labels are all T
 ## <a id="features"></a> ✨ Features
 
 - **Counting game**: `/counting` turns a channel into a counting game. Correct moves get a ✅, wrong moves get a short reply and are deleted after a few seconds.
-- **Word chain game**: `/wordchain` asks players to continue with the last letter of the previous word, checked against a Turkish dictionary of 26,614 entries.
+- **Word chain game**: `/wordchain` asks players to continue with the last letter of the previous word, checked against a Turkish dictionary of 26,614 entries. `/wordchain replies` can turn the error and warning replies off so players only see ✅/❌.
 - **Profile card**: `/profile` sends a PNG card with the avatar, name and lifetime totals of both games.
 - **Ship**: `/ship` sends a random compatibility percentage as an image for two members.
 - **Feature switches**: Turn each command on or off with its own `FEATURE_` key, and the bot only registers the commands that are on.

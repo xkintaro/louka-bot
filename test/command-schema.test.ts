@@ -18,8 +18,8 @@ test('management commands use consistent subcommands without disable aliases', (
     const schema = command.data.toJSON();
     assert.equal(schema.default_member_permissions, PermissionFlagsBits.ManageGuild.toString());
     assert.deepEqual(schema.options!.map((sub) => sub.name),
-      name === 'logs' ? ['setup', 'status', 'reset', 'category'] : ['setup', 'status', 'reset']);
-    for (const sub of schema.options!.filter((sub) => sub.name !== 'category')) {
+      name === 'logs' ? ['setup', 'status', 'reset', 'category'] : name === 'wordchain' ? ['setup', 'status', 'reset', 'replies'] : ['setup', 'status', 'reset']);
+    for (const sub of schema.options!.filter((sub) => sub.name !== 'category' && sub.name !== 'replies')) {
       assert.equal(sub.type, 1);
       const options = 'options' in sub ? sub.options ?? [] : [];
       if (sub.name === 'setup') {

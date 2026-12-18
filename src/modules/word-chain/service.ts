@@ -38,6 +38,15 @@ export class WordChainService {
     this.store.prepare('UPDATE word_chain_game SET channel_id = ? WHERE id = 1').run(channelId);
   }
 
+  /** Whether wrong and off-topic messages get a text reply; reactions are always sent. */
+  replies(): boolean {
+    return (this.store.prepare('SELECT replies FROM word_chain_game WHERE id = 1').get() as { replies: number }).replies === 1;
+  }
+
+  setReplies(enabled: boolean): void {
+    this.store.prepare('UPDATE word_chain_game SET replies = ? WHERE id = 1').run(enabled ? 1 : 0);
+  }
+
   reset(interactionId: string): void {
     this.store.transaction(() => {
       const state = this.state();
