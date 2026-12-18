@@ -7,7 +7,6 @@ const common = {
   no: 'Hayır',
   unmeasured: 'Ölçülmedi',
   userOption: 'Kullanıcı',
-  stateOption: 'Durum',
   permissionDenied: 'Bu işlem için yetkin yok.',
   botPermissionDenied: 'Bu kanalda yetkim yetersiz.',
   commandUnavailable: 'Komut kullanılamıyor.',
@@ -72,8 +71,6 @@ export const messages = {
     notInDictionary: 'Bu kelime sözlükte yok.',
     alreadyUsed: 'Bu kelime kullanıldı.',
     letter: (letter: string | null) => `Kelimen **${letter}** harfiyle başlamalı.`,
-    repliesDescription: 'Hata ve uyarı mesajlarını açar veya kapatır.',
-    repliesChanged: (enabled: boolean) => `Hata ve uyarı mesajları: ${enabled ? common.enabled : common.disabled}.`,
     status: ({ channelId, lastWord, nextLetter, totalWords, replies }: {
       channelId: string | null; lastWord: string | null; nextLetter: string | null; totalWords: number; replies: boolean;
     }) => `Kanal: ${channelLabel(channelId)}\nSon kelime: **${lastWord ?? common.none}**\nSıradaki harf: **${nextLetter ?? common.none}**\nToplam kelime: **${totalWords}**\nHata ve uyarı mesajları: **${replies ? common.enabled : common.disabled}**`,
@@ -204,7 +201,7 @@ export const messages = {
     resetDone: 'Kayıt kanalı ayarı silindi.',
     categoryDescription: 'Kayıt grubunu açar veya kapatır.',
     categoryOption: 'Kayıt grubu',
-    stateOption: common.stateOption,
+    stateOption: 'Durum',
     categories: {
       messages: 'Mesajlar', members: 'Üyeler', moderation: 'Cezalar', voice: 'Ses', channels: 'Kanallar', roles: 'Roller',
       server: 'Sunucu', invites: 'Davetler', expressions: 'Emoji ve çıkartmalar', automod: 'AutoMod', commands: 'Komutlar',

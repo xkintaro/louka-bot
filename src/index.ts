@@ -38,6 +38,6 @@ process.on('unhandledRejection', onFatal);
 try {
   const config = readConfig();
   timeoutMs = config.shutdownTimeoutMs;
-  app = createApp(config, database => createModules(database, config.features, config.shipPairs), logger);
+  app = createApp(config, database => createModules(database, config.features, config.modules), logger);
   await app.start();
 } catch (error) { await shutdown(1, messages.logs.startupFailed, error); }

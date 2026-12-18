@@ -1,5 +1,5 @@
 import type { BotModule, Registrar } from '../core/contracts.js';
-import { FEATURES, type Feature } from '../config.js';
+import { FEATURES, type Feature, type ModuleOptions } from '../config.js';
 import type { SqliteStore } from '../storage/database.js';
 import { createCountingModule } from './counting/index.js';
 import { createWordChainModule } from './word-chain/index.js';
@@ -19,14 +19,14 @@ import { LoggingSettings } from './logging/settings.js';
  * it registers; a module with all of its commands switched off is not created, so it adds no intents or events.
  */
 export function createModules(database: SqliteStore, features: ReadonlySet<Feature> = new Set(FEATURES),
-  shipPairs: ReadonlySet<string> = new Set()): readonly BotModule[] {
+  options: ModuleOptions = { shipPairs: new Set(), wordChainReplies: true }): readonly BotModule[] {
   const audit = new AuditLogService(new LoggingSettings(database));
   const modules: Array<[readonly Feature[], () => BotModule]> = [
     [['counting'], () => createCountingModule(database)],
-    [['wordchain'], () => createWordChainModule(database)],
+    [['wordchain'], () => createWordChainModule(database, options.wordChainReplies)],
     [['clear', 'channel'], () => createModerationModule(audit, database)],
     [['avatar', 'banner'], () => createProfileImagesModule()],
-    [['ship'], () => createShipModule(shipPairs)],
+    [['ship'], () => createShipModule(options.shipPairs)],
     [['jumpvoice'], () => createVoiceIdleModule(database)],
     [['ping'], () => createUtilityModule()],
     [['profile'], () => createProfileModule(database)],

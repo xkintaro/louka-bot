@@ -51,7 +51,7 @@ To add a command: write the module under `src/modules/<feature>/`, add it to the
 ## Database
 
 - SQLite with WAL, `synchronous=FULL`, `foreign_keys=ON` and a 5-second busy timeout. Up to 128 prepared statements are cached per connection.
-- Migrations live in `src/storage/database.ts` and are **append-only**: an applied migration's SQL never changes; its version and SHA-256 checksum are stored in `schema_migrations`, and a changed or unknown migration stops startup. Version 1 is the full schema of the first release; version 2 adds the word chain replies switch.
+- Migrations live in `src/storage/database.ts` and are **append-only**: an applied migration's SQL never changes; its version and SHA-256 checksum are stored in `schema_migrations`, and a changed or unknown migration stops startup. Version 1 is the full schema of the first release; version 2 adds a `word_chain_game.replies` column that is no longer used (the switch is `WORDCHAIN_REPLIES`).
 - The user row, the move, the game state and the personal total are written in one immediate transaction. Games store the last evaluated message id, so late or repeated events never become new moves.
 - When the schema needs an upgrade, a verified `louka-pre-...` backup is taken before opening. Automatic backups depend on the age of the latest backup ([hosting](hosting.md#backup-and-restore)).
 

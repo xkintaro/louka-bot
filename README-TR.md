@@ -49,7 +49,7 @@ Bot Türkçe konuşur. Yanıtlar, komut açıklamaları ve görsel etiketleri T�
 ## <a id="features"></a> ✨ Özellikler
 
 - **Sayı sayma oyunu**: `/counting` bir kanalı sayı sayma oyununa çevirir. Doğru hamle ✅ alır, hatalı hamleye kısa bir yanıt verilir ve birkaç saniye sonra silinir.
-- **Kelime türetme oyunu**: `/wordchain` oyuncuların önceki kelimenin son harfiyle devam etmesini ister, kelimeleri 26.614 maddelik Türkçe bir sözlükle denetler. `/wordchain replies` ile hata ve uyarı yanıtları kapatılabilir; oyuncular yalnızca ✅/❌ görür.
+- **Kelime türetme oyunu**: `/wordchain` oyuncuların önceki kelimenin son harfiyle devam etmesini ister, kelimeleri 26.614 maddelik Türkçe bir sözlükle denetler. `WORDCHAIN_REPLIES=off` ile hata ve uyarı yanıtları kapatılır; oyuncular yalnızca ✅/❌ görür.
 - **Profil kartı**: `/profile` avatarı, adı ve iki oyundaki toplam hamle sayısını içeren bir PNG kart gönderir.
 - **Ship**: `/ship` iki üye için rastgele bir uyum yüzdesini görsel olarak gönderir.
 - **Özellik anahtarları**: Her komutu kendi `FEATURE_` anahtarıyla açıp kapatın, bot yalnızca açık komutları kaydeder.
@@ -134,6 +134,7 @@ Bot Türkçe konuşur. Yanıtlar, komut açıklamaları ve görsel etiketleri T�
    | `DATABASE_BACKUP_DIR` | `backups` | Otomatik yedek klasörü |
    | `DATABASE_BACKUP_DAYS` | `7` | Yeni yedek alınması için geçmesi gereken gün sayısı, `0` otomatik yedeği kapatır |
    | `DATABASE_BACKUP_KEEP` | `4` | Saklanan otomatik yedek sayısı, `0` hiçbirini silmez |
+   | `WORDCHAIN_REPLIES` | `on` | Kelime türetmede hata ve uyarı yanıtları, `off` yalnızca ✅/❌ tepkisini bırakır |
    | `SHIP_PERFECT_PAIRS` | — | `/ship` sonucu her zaman %100 olan kullanıcı çiftleri, virgülle ayrılmış `kimlik:kimlik` girdileri |
    | `SHUTDOWN_TIMEOUT_MS` | `10000` | Kapanışta açık işler için en uzun bekleme |
 

@@ -269,3 +269,10 @@ test('app wires registered command observers to its live router', { timeout: 500
   await observed; await app.stop();
   assert.equal(received.outcome, 'completed');
 });
+
+test('WORDCHAIN_REPLIES defaults to on and accepts only switch values', () => {
+  const base = { DISCORD_TOKEN: 'synthetic', DISCORD_GUILD_ID: '123456789012345678' };
+  assert.equal(readConfig(base).modules.wordChainReplies, true);
+  assert.equal(readConfig({ ...base, WORDCHAIN_REPLIES: 'off' }).modules.wordChainReplies, false);
+  assert.throws(() => readConfig({ ...base, WORDCHAIN_REPLIES: 'maybe' }), /WORDCHAIN_REPLIES/);
+});

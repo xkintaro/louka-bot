@@ -10,7 +10,18 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   }
   const commandSync = readSwitch(env, 'COMMAND_SYNC', true);
   return Object.freeze({ token, guildId, shutdownTimeoutMs, commandSync, features: readFeatures(env), storage: readStorageConfig(env),
-    shipPairs: readShipPairs(env) });
+    modules: readModuleOptions(env) });
+}
+
+export interface ModuleOptions {
+  /** User pairs whose /ship result is always 100. */
+  readonly shipPairs: ReadonlySet<string>;
+  /** Whether word chain sends error and warning replies; reactions are always sent. */
+  readonly wordChainReplies: boolean;
+}
+
+export function readModuleOptions(env: NodeJS.ProcessEnv = process.env): ModuleOptions {
+  return { shipPairs: readShipPairs(env), wordChainReplies: readSwitch(env, 'WORDCHAIN_REPLIES', true) };
 }
 
 /** Order-independent key for two users. */

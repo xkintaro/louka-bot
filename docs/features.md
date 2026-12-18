@@ -28,18 +28,17 @@ Rules:
 | Subcommand | What it does |
 |---|---|
 | `setup channel` | Selects or changes the game channel; the chain is kept. |
-| `status` | Channel, last word, next letter, the number of words accepted since the last reset, and whether error replies are on. |
+| `status` | Channel, last word, next letter, the number of words accepted since the last reset, and whether error and warning replies are on. |
 | `reset` | Deletes the last word, the last player and the used-word history. |
-| `replies state` | Turns error and warning replies on or off (on by default). When off, players only get ✅/❌ reactions; wrong and off-topic messages are still deleted. The setting survives resets. |
 
-Permissions are the same as for counting. Both games cannot use the same channel.
+Permissions are the same as for counting. Both games cannot use the same channel. With `WORDCHAIN_REPLIES=off` ([configuration](hosting.md#configuration)) players only get ✅/❌ reactions: no error replies and no off-topic warnings, while wrong and off-topic messages are still deleted.
 
 Rules:
 - A message must be a single word of at most 100 letters; punctuation, hyphens, apostrophes and digits are rejected. Case does not matter; Turkish casing applies (`İ` → `i`, `I` → `ı`).
 - The first word is free; each following word starts with the last letter of the previous one. A word ending in `ğ` continues with `g`; `â/a`, `î/i` and `û/u` are equivalent.
 - The word must be in the dictionary and unused since the last reset. The same player cannot play twice in a row.
-- Off-topic messages are warned about and deleted after 5 seconds, as in counting (without the warning when replies are off).
-- Wrong moves get ❌ and, while replies are on, a 5-second reply naming the reason (turn, format, not in dictionary, wrong letter or already used); the wrong message itself is deleted after 10 seconds.
+- Off-topic messages are warned about and deleted after 5 seconds, as in counting (without the warning when `WORDCHAIN_REPLIES=off`).
+- Wrong moves get ❌ and, unless `WORDCHAIN_REPLIES=off`, a 5-second reply naming the reason (turn, format, not in dictionary, wrong letter or already used); the wrong message itself is deleted after 10 seconds.
 - Dictionary: 26,614 headwords filtered from the Zemberek master dictionary, Apache 2.0 ([source and license](../assets/word-chain/README.md)). Inflected forms and proper names are not included.
 
 In both games the game state is processed first under load; reaction and reply queues are bounded, and on overflow feedback is skipped while acceptance and totals are unaffected. Reactions are retried for 5 minutes after transient network errors.

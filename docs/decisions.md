@@ -7,7 +7,7 @@
 - **Out of scope:** AI chat; XP, levels, leaderboards and achievements; new games; Windows autostart; a web interface. A web interface would need a login system and a public server for a single-guild bot with few settings, and adds nothing the in-Discord commands cannot do.
 - **The word chain stays as it is.** After roughly 5,000 words the chain can get stuck because many words end in `ı`; this was deliberately left unchanged.
 - Management commands follow the `/feature action` pattern and command roots contain no hyphens. Disable/disabled commands and a one-off join command are not added.
-- Word chain error and warning replies can be switched off at runtime with `/wordchain replies`; reactions and message cleanup stay. Counting has no such switch.
+- Word chain error and warning replies can be switched off with `WORDCHAIN_REPLIES=off`; reactions and message cleanup stay. Counting has no such switch. It is an environment variable like the other switches rather than a command; migration 2 added a database column for an earlier command version and is now unused.
 - Resets use a 30-second, owner-only button confirmation. A game reset keeps the channel setting and personal totals.
 - Games use ✅/❌ and a short 5-second reply on errors; the wrong message itself is deleted after 10 seconds (needs Manage Messages); off-topic messages in a game channel (other bots, images, etc.) are deleted with a warning after 5 seconds; no DMs and no mentions.
 - The bot's language is Turkish; documentation is in English.

@@ -223,21 +223,12 @@ test('both setup commands reject sharing a channel between games', async (t) => 
 
 test('with replies off, wrong and off-topic messages get no text but are still reacted to and removed', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { store, game } = setup(t);
-  const module = createWordChainModule(store), registry = new Registry(); module.register(registry); registry.seal();
+  const { store } = setup(t);
+  const module = createWordChainModule(store, false), registry = new Registry(); module.register(registry); registry.seal();
   const client = new Client({ intents: [] }), logger = createLogger([], { log() {} });
   const context = { client, guildId: 'guild', logger, signal: new AbortController().signal };
   const tasks = new TaskGroup(logger), detach = registry.bind(context, tasks);
   t.after(async () => { detach(); await module.stop?.(); });
-  assert.equal(game.replies(), true);
-  const edits: unknown[] = [];
-  const command = (state: string) => registry.commands.get('wordchain')!.execute({
-    options: { getSubcommand: () => 'replies', getString: (name: string) => { assert.equal(name, 'state'); return state; } },
-    editReply: async (reply: unknown) => { edits.push(reply); },
-  } as unknown as ChatInputCommandInteraction, context as never);
-  await command('off');
-  assert.equal(game.replies(), false);
-  assert.deepEqual(edits, [{ content: 'Hata ve uyarı mesajları: Kapalı.', allowedMentions: { parse: [] } }]);
   const reactions: string[] = [], replies: string[] = [], removed: string[] = [];
   const base = { ...plainMessage, guildId: 'guild', channelId: 'channel', author: { id: a, bot: false },
     react: async (emoji: string) => { reactions.push(emoji); },
@@ -250,6 +241,8 @@ test('with replies off, wrong and off-topic messages get no text but are still r
   assert.deepEqual(reactions, ['✅', '❌']); assert.deepEqual(replies, []);
   t.mock.timers.tick(10_000); await setImmediate();
   assert.deepEqual(removed.sort(), ['stray', 'wrong']);
-  game.reset('200'); assert.equal(game.replies(), false);
-  await command('on'); assert.equal(game.replies(), true);
+  const status: Array<{ content: string }> = [];
+  await registry.commands.get('wordchain')!.execute({ options: { getSubcommand: () => 'status' },
+    editReply: async (reply: string) => { status.push({ content: reply }); } } as unknown as ChatInputCommandInteraction, context as never);
+  assert.match(status[0]!.content, /Hata ve uyarı mesajları: \*\*Kapalı\*\*/);
 });
